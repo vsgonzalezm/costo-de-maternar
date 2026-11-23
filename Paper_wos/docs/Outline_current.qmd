@@ -34,7 +34,7 @@ This paper allows us to quantify and make visible the use of experimental method
 
 Experimental methods:
 
-- Brief description of the different types, maybe include a summary table. (Models: typology tables in Kovács and Veselý 2026).
+- Brief description of the different types, maybe include a summary table. (Models: typology tables in Kovács and Veselý 2026; Druckman 2022, Table 2-3, p. 52, and pp. 66-67 for laboratory, survey and field experiments; verify pages against the published edition; Schachter and Weisshaar 2025, pp. 2.2 and 2.9-2.10, for definitions of survey, lab, field, natural, vignette, factorial and conjoint designs.)
 
 - Describe the benefits and opportunities of experimental methods.
 
