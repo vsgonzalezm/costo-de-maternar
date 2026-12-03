@@ -29,9 +29,9 @@ A proposal for the "Plan de análisis acordado" milestone (20 November) in `work
 
 **What changed with the corrected contrasts.** Three points differ from the earlier reading and from the abstract.
 
-1. **Competence is not unaffected.** Childless women who plan a child within two years are rated less competent (−0.28). Mothers with the same plans are not (+0.01), and the difference between the two is significant (p = .005). The preregistration predicted the opposite pattern (a competence penalty for mothers, H2, and none stated for childless women, H1).
-2. **The gender difference in the hiring penalty is weaker than it looked.** It is significant for all applicants taken together (−0.19, p = .018, the preregistered SET 2b test) but not within childless applicants (−0.22, p = .12) or within parents (−0.17, p = .09) separately. For perceived risk the gender difference is large and significant in every version.
-3. **H16 is not supported.** The motherhood penalty is larger for single than for married women in point estimates, but the difference is not significant, and men show the same pattern.
+1.  **Competence is not unaffected.** Childless women who plan a child within two years are rated less competent (−0.28). Mothers with the same plans are not (+0.01), and the difference between the two is significant (p = .005). The preregistration predicted the opposite pattern (a competence penalty for mothers, H2, and none stated for childless women, H1).
+2.  **The gender difference in the hiring penalty is weaker than it looked.** It is significant for all applicants taken together (−0.19, p = .018, the preregistered SET 2b test) but not within childless applicants (−0.22, p = .12) or within parents (−0.17, p = .09) separately. For perceived risk the gender difference is large and significant in every version.
+3.  **H16 is not supported.** The motherhood penalty is larger for single than for married women in point estimates, but the difference is not significant, and men show the same pattern.
 
 **Displays.** Two tables and five figures in the main text, built around four primary outcomes (hiring recommendation, perceived risk, growth potential, competence) plus the four cost items. Everything else goes to the supplement.
 
@@ -42,7 +42,7 @@ A proposal for the "Plan de análisis acordado" milestone (20 November) in `work
 Factorial survey experiment with supervisors and managers in Chile (Netquest panel). Each respondent rated two applicant profiles on 7-point scales. Occupational level (professional vs. technical) varies between respondents. Six attributes vary within: gender, marital status, parental status (none / one / two children), family plans (none / in 5 years / in 2 years), experience, test performance.
 
 | Hypotheses | Claim | Preregistered model set |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | H1 | Childless women with plans in 2 years are rated worse than those with no plans or plans in 5 years (cost, risk, growth) | SET 2b (gender × plans); SET 4b |
 | H2 | Same for mothers, plus competence | SET 2b; SET 4b |
 | H3 | Mothers are rated worse than childless women (cost, risk, growth, competence), independent of plans. Mothers with short-term plans are the most penalised group | SET 2a (gender × parental) |
@@ -73,7 +73,7 @@ The numbering H4–H9 is not itemised in the preregistration. The scripts use: H
 ## Pipeline
 
 | Scripts | Content | Status |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | `01`–`06` | Data preparation, labels, quality flags, timing, reliability | Done |
 | `07`–`09` | 11 pooled model sets × 21 outcomes (OLS, CR2 errors clustered by respondent, sum contrasts); tables; coefficient plots | Done |
 | `10`–`11` | Marginal means and contrasts; hypothesis figures | Done. Rows for H1, H2, H4–H7 and H16 are superseded by script `20` |
@@ -87,10 +87,10 @@ The table of confirmatory tests for the paper is `outputs/20_contrasts_corrected
 
 ## Findings: confirmatory contrasts, pooled sample (1–7 scale points)
 
-Stars are based on **BH-adjusted** p-values (\* < .05, \*\* < .01, \*\*\* < .001). The adjustment now covers 18 contrasts per outcome, so it is stricter than in the earlier outputs.
+Stars are based on **BH-adjusted** p-values (\* \< .05, \*\* \< .01, \*\*\* \< .001). The adjustment now covers 18 contrasts per outcome, so it is stricter than in the earlier outputs.
 
 | Hyp. | Contrast | Hiring | Risk | Growth | Competence | Operational cost | Expects accommodations |
-|---|---|---|---|---|---|---|---|
+|---------|---------|---------|---------|---------|---------|---------|---------|
 | Anchor | Woman vs. man, all else equal | −0.05 | +0.29\*\*\* | −0.03 | +0.08 | +0.14 | +0.49\*\*\* |
 | H1 | Childless women: 2 years vs. no plans | −0.25\* | +0.59\*\*\* | −0.27\* | −0.28\* | +0.19 | +0.67\*\* |
 | H1 | Childless women: 2 years vs. 5 years | −0.06 | +0.44\*\* | −0.16 | −0.13 | +0.06 | +0.34 |
@@ -128,7 +128,7 @@ A detail worth a sentence in the paper: childless women with no plans receive th
 
 **H16: not supported.** In point estimates the motherhood penalty is larger for single women (hiring −0.25, p = .002) than for married women (−0.11, p = .12), but the difference between the two is not significant (−0.14, p = .16), and men show a similar gap (−0.18, p = .07), so the three-way difference is essentially zero (+0.04). What does hold is a descriptive pattern: being married helps mothers (+0.17 on hiring, p = .002) and does nothing for childless women (+0.03).
 
-**H10–H15 and evaluator moderation: unchanged.** Of 190 occupational-moderation contrasts, 11 have p < .05 and one survives adjustment. Of 224 evaluator-moderation tests, 7 have p < .05 and none survives.
+**H10–H15 and evaluator moderation: unchanged.** Of 190 occupational-moderation contrasts, 11 have p \< .05 and one survives adjustment. Of 224 evaluator-moderation tests, 7 have p \< .05 and none survives.
 
 ## Exploratory conversion analysis (supplement)
 
@@ -136,14 +136,14 @@ Question: evaluators expect women and men with family signals to request accommo
 
 Script `21` regresses each evaluation on the evaluator's expectation that the applicant will request accommodations, interacted with applicant gender. The preferred version compares each respondent's two profiles with each other (first differences), which removes individual response styles.
 
-| Outcome | Slope, men | Slope, women | Difference | p | BH-adjusted p |
-|---|---|---|---|---|---|
-| Hiring recommendation | −0.12 | −0.18 | −0.06 | .037 | .11 |
-| Good investment | −0.13 | −0.20 | −0.08 | .016 | .10 |
-| Perceived risk | +0.31 | +0.36 | +0.05 | .066 | .13 |
-| Operational cost | +0.16 | +0.22 | +0.06 | .22 | .26 |
-| Growth potential | −0.07 | −0.10 | −0.03 | .12 | .18 |
-| Competence | −0.08 | −0.06 | +0.02 | .46 | .46 |
+| Outcome               | Slope, men | Slope, women | Difference | p    | BH-adjusted p |
+|-----------------------|------------|--------------|------------|------|---------------|
+| Hiring recommendation | −0.12      | −0.18        | −0.06      | .037 | .11           |
+| Good investment       | −0.13      | −0.20        | −0.08      | .016 | .10           |
+| Perceived risk        | +0.31      | +0.36        | +0.05      | .066 | .13           |
+| Operational cost      | +0.16      | +0.22        | +0.06      | .22  | .26           |
+| Growth potential      | −0.07      | −0.10        | −0.03      | .12  | .18           |
+| Competence            | −0.08      | −0.06        | +0.02      | .46  | .46           |
 
 Reading: a higher expectation of accommodations goes with a worse evaluation for both genders. The association is somewhat stronger for women on hiring, good investment and risk, in the expected direction, but no difference survives adjustment. With expected use of benefits there is no gender difference at all. This is weak support for the "conversion" idea. It belongs in the supplement with its caveats (the expectation is measured after the vignette and is not randomised), and the main text should not lean on it. The stronger evidence for the asymmetry remains the experimental one: the same family signal raises expected accommodations for both genders but changes risk and hiring only for women.
 
@@ -156,7 +156,7 @@ Yes for the paper's purposes. Across the 41 contrasts in script `20`, the estima
 ## Resolved in this version
 
 | Issue | What was wrong | What was done |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | H1 not specific to childless women | Script `10` took H1 from SET 2b, which has no parental × plans term, so the "childless" estimate was the effect for all women | H1 and H2 both estimated from SET 4b in script `20`; equality tested formally; 2-years vs. 5-years contrast added (it is part of H1 as preregistered) |
 | H16 tested the wrong quantity | Script `10` compared married with single applicants among parents | H16 is now the motherhood penalty among single women minus among married women, and that difference for women minus men (SET 4a) |
 | "Most penalised group" untested | Stated in H3, never estimated | Cell means for all gender × parental × plans groups, contrast of the target group against the others, and its rank |
@@ -165,14 +165,14 @@ Yes for the paper's purposes. Across the 41 contrasts in script `20`, the estima
 
 ## Open
 
-1. **Attention check at the level of hypotheses.** The preregistration commits to all analyses on the full and the restricted sample. Script `14` does this for regression coefficients only. Script `20` should be re-run on the 1,145 respondents who chose "RUT", and the two sets of estimates shown side by side.
-2. **Ceiling effects.** Seven items, including hiring (68% of answers are 6 or 7), are flagged in script `12`. No ordinal model exists yet. Plan: ordered logit with cluster-robust errors and a top-box (6 or 7) linear probability model for the primary contrasts.
-3. **The anchor is not profile-specific.** It comes from the additive model, so it equals the average gender gap. Keep it as preregistered and add the gap among childless applicants with no plans from the cell means in script `20` (hiring: 6.04 for women, 5.87 for men).
-4. **Carry-over between the two profiles.** Order × attribute check and a first-profile-only analysis.
-5. **Hiring experience.** 17% of respondents have never taken part in hiring decisions. It is a preregistered secondary moderator and is missing from script `19`.
-6. **Sample shortfall.** 1,449 instead of about 1,600. Report it with the realised number of respondents per block.
-7. **Figures 2 and 3 need rebuilding** from script `20` so that they match the corrected table. The existing figures from script `11` use the superseded H1 estimates.
-8. **Documentation mismatch.** `docs/SPEC_05b_marginal_means.md` quotes α = .631 for cost; script `06` gives .504 for the three-item definition. The paper should use the script `06` values.
+1.  **Attention check at the level of hypotheses.** The preregistration commits to all analyses on the full and the restricted sample. Script `14` does this for regression coefficients only. Script `20` should be re-run on the 1,145 respondents who chose "RUT", and the two sets of estimates shown side by side.
+2.  **Ceiling effects.** Seven items, including hiring (68% of answers are 6 or 7), are flagged in script `12`. No ordinal model exists yet. Plan: ordered logit with cluster-robust errors and a top-box (6 or 7) linear probability model for the primary contrasts.
+3.  **The anchor is not profile-specific.** It comes from the additive model, so it equals the average gender gap. Keep it as preregistered and add the gap among childless applicants with no plans from the cell means in script `20` (hiring: 6.04 for women, 5.87 for men).
+4.  **Carry-over between the two profiles.** Order × attribute check and a first-profile-only analysis.
+5.  **Hiring experience.** 17% of respondents have never taken part in hiring decisions. It is a preregistered secondary moderator and is missing from script `19`.
+6.  **Sample shortfall.** 1,449 instead of about 1,600. Report it with the realised number of respondents per block.
+7.  **Figures 2 and 3 need rebuilding** from script `20` so that they match the corrected table. The existing figures from script `11` use the superseded H1 estimates.
+8.  **Documentation mismatch.** `docs/SPEC_05b_marginal_means.md` quotes α = .631 for cost; script `06` gives .504 for the three-item definition. The paper should use the script `06` values.
 
 # Analysis plan {#sec-plan}
 
@@ -186,7 +186,7 @@ Yes for the paper's purposes. Across the 41 contrasts in script `20`, the estima
 ## Outcome hierarchy
 
 | Tier | Outcomes | Where |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | Primary | Hiring recommendation; perceived risk index; growth potential index; competence index | Main text |
 | Primary, item level | Cost items: operational cost, salary cost, expects use of benefits, expects accommodations | Main text (figures), full detail in supplement |
 | Secondary | The remaining individual items | Supplement |
@@ -195,7 +195,7 @@ Yes for the paper's purposes. Across the 41 contrasts in script `20`, the estima
 ## Analysis tiers
 
 | Tier | Content | Scripts |
-|---|---|---|
+|------------------------|------------------------|------------------------|
 | A. Confirmatory core | Anchor; H1–H3 with their gender differences (H4–H9); most penalised group; H16 | `20` (with rows carried from `10`) |
 | B. Confirmatory moderation | H10–H15 on the pooled sample; by-occupation models | `10`, `15`–`18` |
 | C. Preregistered robustness | Full vs. restricted sample for every contrast in A and B | To do |
@@ -208,7 +208,7 @@ Yes for the paper's purposes. Across the 41 contrasts in script `20`, the estima
 ## Main text: two tables and five figures
 
 | Display | Content | Hypotheses | Source |
-|---|---|---|---|
+|------------------|------------------|------------------|------------------|
 | **Table 1** | Design and sample: attributes and levels; respondent characteristics by occupational arm; N; attention-check rate | — | `03`, `02` |
 | **Figure 1** | Baseline gender gap. Women vs. men across the primary outcomes and cost items, for all profiles and for childless applicants without plans | Anchor | `11_fig1_anchor_dumbbell`, extended with `20` |
 | **Figure 2** | Potential-fertility penalty. Effect of plans in 2 and in 5 years (vs. none) for women and men, panels by outcome, separately for childless applicants and parents | H1, H2, H4–H7 | To rebuild from `20` |
@@ -227,7 +227,7 @@ Design choices behind this list:
 ## Supplement
 
 | Section | Content |
-|---|---|
+|------------------------------------|------------------------------------|
 | S1 | Preregistration, hypothesis numbering, and a table of deviations (pooling, cost construct, sample size, corrected contrasts) |
 | S2 | Vignette text and example screen; design (D-efficiency, blocks); attribute balance in the realised sample |
 | S3 | Sample description; data-quality flags; response times |
@@ -246,21 +246,15 @@ Design choices behind this list:
 
 Six subsections. Each lists the claim, the display, and the evidence.
 
-**1. Sample and baseline gender gap.** *(Table 1, Figure 1)*
-With no family signal, women and men receive similar hiring recommendations (−0.05) and growth ratings. Women are already expected to request more accommodations (+0.49) and are seen as riskier (+0.29). The point: part of the penalty for potential fertility is present before any plan is stated.
+**1. Sample and baseline gender gap.** *(Table 1, Figure 1)* With no family signal, women and men receive similar hiring recommendations (−0.05) and growth ratings. Women are already expected to request more accommodations (+0.49) and are seen as riskier (+0.29). The point: part of the penalty for potential fertility is present before any plan is stated.
 
-**2. Anticipated fertility is penalised for women, not for men.** *(Figure 2)*
-Plans in 2 years lower women's hiring recommendation (−0.25 childless, −0.21 mothers) and raise perceived risk (+0.59, +0.48). For men the effects are close to zero. The gender difference is large for risk in both groups. For hiring it is significant when childless applicants and parents are pooled (−0.19) and of similar size but not significant within each group. Plans in 5 years have small effects; the 2-versus-5-years difference is clear for risk only.
-Sociological reading: evaluators respond to the timing of an expected absence. Risk is where the gendered reading of the same statement is sharpest.
+**2. Anticipated fertility is penalised for women, not for men.** *(Figure 2)* Plans in 2 years lower women's hiring recommendation (−0.25 childless, −0.21 mothers) and raise perceived risk (+0.59, +0.48). For men the effects are close to zero. The gender difference is large for risk in both groups. For hiring it is significant when childless applicants and parents are pooled (−0.19) and of similar size but not significant within each group. Plans in 5 years have small effects; the 2-versus-5-years difference is clear for risk only. Sociological reading: evaluators respond to the timing of an expected absence. Risk is where the gendered reading of the same statement is sharpest.
 
-**3. Motherhood is penalised from the second child.** *(Figure 3)*
-One child changes almost nothing except expected accommodations (+0.50). Two children lower hiring (−0.33) and growth (−0.21) and raise risk (+0.37). Fathers of two are expected to ask for as many accommodations as mothers of two but are not penalised. The gender difference for two children holds for hiring (−0.24) and risk (+0.29). H3 is reported as partly supported, with the second-child threshold presented as the finding.
+**3. Motherhood is penalised from the second child.** *(Figure 3)* One child changes almost nothing except expected accommodations (+0.50). Two children lower hiring (−0.33) and growth (−0.21) and raise risk (+0.37). Fathers of two are expected to ask for as many accommodations as mothers of two but are not penalised. The gender difference for two children holds for hiring (−0.24) and risk (+0.29). H3 is reported as partly supported, with the second-child threshold presented as the finding.
 
-**4. Penalties accumulate.** *(Figure 4)*
-Mothers with plans in 2 years are the lowest-rated of the 12 groups on hiring, risk, growth, operational cost and expected accommodations, and are rated worse than the other groups of women taken together (hiring −0.27, risk +0.43). At the other end, childless women with no plans receive the highest hiring recommendation of any group.
+**4. Penalties accumulate.** *(Figure 4)* Mothers with plans in 2 years are the lowest-rated of the 12 groups on hiring, risk, growth, operational cost and expected accommodations, and are rated worse than the other groups of women taken together (hiring −0.27, risk +0.43). At the other end, childless women with no plans receive the highest hiring recommendation of any group.
 
-**5. What changes and what does not: expectations, cost and competence.** *(Figures 2–3, Table 2)*
-Family signals raise expected accommodations for both genders; risk and hiring move for women. Competence is the nuanced part. It is lower for childless women with imminent plans (−0.28) and slightly lower for mothers of two (−0.14, not significant after adjustment), and unchanged for mothers with imminent plans. Wording to use in place of "competence ratings are unaffected": *"Effects on perceived competence are smaller and less consistent than effects on risk: they appear for childless women who plan a child soon, but not for mothers with the same plans."* The conversion analysis is cited in one sentence, with a pointer to the supplement.
+**5. What changes and what does not: expectations, cost and competence.** *(Figures 2–3, Table 2)* Family signals raise expected accommodations for both genders; risk and hiring move for women. Competence is the nuanced part. It is lower for childless women with imminent plans (−0.28) and slightly lower for mothers of two (−0.14, not significant after adjustment), and unchanged for mothers with imminent plans. Wording to use in place of "competence ratings are unaffected": *"Effects on perceived competence are smaller and less consistent than effects on risk: they appear for childless women who plan a child soon, but not for mothers with the same plans."* The conversion analysis is cited in one sentence, with a pointer to the supplement.
 
 **6. Scope: occupational level, marital status, evaluators, robustness.** *(Figure 5, Table 2, supplement)*
 
@@ -274,7 +268,7 @@ Family signals raise expected accommodations for both genders; risk and hiring m
 Owners follow the workplan (analysis: Isidora; tables and figures: Vale).
 
 | Priority | Task | Feeds | Status |
-|---|---|---|---|
+|------------------|------------------|------------------|------------------|
 | 1 | H1 and H2 from SET 4b; equality test | Figure 2, Table 2 | Done (`20`) |
 | 1 | H16 as a difference of penalties | Table 2, S11 | Done (`20`) |
 | 1 | Most penalised group; cell means | Figure 4 | Done (`20`) |
@@ -290,10 +284,10 @@ Owners follow the workplan (analysis: Isidora; tables and figures: Vale).
 
 Decided by Tania on 16 November.
 
-1. **Primary specification: pooled models in the main text.** The paper explains why (the preregistered moderation tests H10–H15 are null; omnibus tests of all attribute × occupation interactions give p between .12 and .96) and declares it as a deviation from the preregistered by-occupation estimation. The by-occupation models go in the supplement (S6).
-2. **The competence claim is softened.** Suggested wording in @sec-outline, subsection 5. The abstract (`docs/abstract.docx`) still has the old sentence and has not been edited.
-3. **The conversion analysis is run and reported in the supplement** as exploratory (S13).
-4. **`idx_investment` stays in the supplement.** It is redundant with the hiring item.
-5. **H1 and H16 are corrected,** and the "most penalised group" test is added (script `20`).
+1.  **Primary specification: pooled models in the main text.** The paper explains why (the preregistered moderation tests H10–H15 are null; omnibus tests of all attribute × occupation interactions give p between .12 and .96) and declares it as a deviation from the preregistered by-occupation estimation. The by-occupation models go in the supplement (S6).
+2.  **The competence claim is softened.** Suggested wording in @sec-outline, subsection 5. The abstract (`docs/abstract.docx`) still has the old sentence and has not been edited.
+3.  **The conversion analysis is run and reported in the supplement** as exploratory (S13).
+4.  **`idx_investment` stays in the supplement.** It is redundant with the hiring item.
+5.  **H1 and H16 are corrected,** and the "most penalised group" test is added (script `20`).
 
 Still open: how H3 is labelled in Table 2. The recommendation is "partly supported".

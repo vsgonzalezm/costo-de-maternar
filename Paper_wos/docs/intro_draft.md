@@ -48,8 +48,6 @@ Taken together, these studies suggest that experimental methods occupy an ambiva
 
 &nbsp;
 
-&nbsp;
-
 ### Production versus focus: better in design or methods??
 
 The main corpus is defined by institutional participation: a paper belongs to the Latin America-affiliated corpus when at least one author reports an affiliation in one of the Latin American countries included in the search. This definition captures participation in knowledge production, the unit of analysis suited to the sociology-of-science questions above, and not merely the geographic subject of a study. Research produced by Latin American-affiliated scholars and research about Latin America are related but different phenomena. A study may examine a Latin American country without including any scholar affiliated with the region, while an affiliated scholar may publish research not substantively focused on Latin America. We examine the second phenomenon separately in the appendix through a title-, abstract- and keyword-based search, with appropriate validation and limitations.

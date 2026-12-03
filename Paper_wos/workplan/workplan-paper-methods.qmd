@@ -14,6 +14,10 @@ format:
 Basado en el documento `workplan-paper-tipo`. Las fechas fijas son las acordadas por el equipo. Las fechas intermedias son propuestas para ordenar el trabajo dentro de esos plazos.
 :::
 
+# Revista International Journal of Social Research Methodology
+
+https://www.tandfonline.com/action/authorSubmission?show=instructions&journalCode=tsrm20
+
 # 1. Equipo y roles
 
 ::: callout-important
