@@ -104,7 +104,7 @@ write_csv(res, out_path("predicted_key_groups.csv"))
 pal <- c(G1 = "#257de0", G2 = "#f47230", G3 = "#00b894", G4 = "#f2a600")
 ink <- "#1c2b33"; soft <- "#4a5c66"; rule <- "#d8dee1"
 
-plot_gender <- function(gender, title, group_ids = groups$group_id, outcomes = items$outcome) {
+plot_gender <- function(gender, title, group_ids = groups$group_id, outcomes = items$outcome, ymax = 7) {
   d <- res %>% filter(gender == !!gender, group_id %in% group_ids, outcome %in% outcomes) %>%
     mutate(item = droplevels(item))
   labs_g <- d %>% distinct(group_id, group) %>% arrange(group_id)
@@ -118,9 +118,9 @@ plot_gender <- function(gender, title, group_ids = groups$group_id, outcomes = i
     geom_text(aes(y = conf.high - 1 + 0.12, label = if_else(sig, "*", ""), group = group_id),
               position = dodge, size = 5, colour = ink, vjust = 0.2) +
     scale_fill_manual(values = pal, breaks = labs_g$group_id, labels = labs_g$group, name = NULL) +
-    scale_y_continuous(limits = c(0, 6), breaks = 0:6, labels = 1:7, expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0, ymax - 1), breaks = 0:(ymax - 1), labels = 1:ymax, expand = c(0, 0)) +
     labs(title = title, x = NULL,
-         y = "Puntaje predicho (1–7)\nmás alto = evaluación más desfavorable",
+         y = paste0("Puntaje predicho (escala 1–7; eje mostrado 1–", ymax, ")\nmás alto = evaluación más desfavorable"),
          caption = paste0("Medias predichas del modelo SET 4b (muestra completa, ocupación controlada), IC 95% con errores CR2 por encuestado.\n",
                           "(inv.) = 8 − puntaje. * Diferencia con el primer grupo (sin hijos, ", if (gender == "Mujer") "soltera" else "soltero",
                           ", sin planes), p < 0,05.")) +
@@ -144,7 +144,8 @@ ggsave(out_path("fig_key_groups_hombres.png"), fig_m, width = 10, height = 5.6, 
 # en 2 anos) en atraso/ausencia, renuncia y buena inversion (invertida).
 sub_groups   <- c("G1", "G2")
 sub_outcomes <- c("expected_late_absence", "expected_quit_work", "good_investment_score")
-fig_w2 <- plot_gender("Mujer", "Mujeres", sub_groups, sub_outcomes)
+# Mujeres: eje acortado a 1-5 (el maximo de las barras + IC es ~4,1); hombres queda en 1-7.
+fig_w2 <- plot_gender("Mujer", "Mujeres", sub_groups, sub_outcomes, ymax = 5)
 fig_m2 <- plot_gender("Hombre", "Hombres", sub_groups, sub_outcomes)
 ggsave(out_path("fig_g1_g2_mujeres.png"), fig_w2, width = 7.5, height = 5.4, dpi = 300, bg = "white")
 ggsave(out_path("fig_g1_g2_hombres.png"), fig_m2, width = 7.5, height = 5.4, dpi = 300, bg = "white")
