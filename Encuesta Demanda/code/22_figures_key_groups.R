@@ -104,8 +104,9 @@ write_csv(res, out_path("predicted_key_groups.csv"))
 pal <- c(G1 = "#257de0", G2 = "#f47230", G3 = "#00b894", G4 = "#f2a600")
 ink <- "#1c2b33"; soft <- "#4a5c66"; rule <- "#d8dee1"
 
-plot_gender <- function(gender, title) {
-  d <- res %>% filter(gender == !!gender)
+plot_gender <- function(gender, title, group_ids = groups$group_id, outcomes = items$outcome) {
+  d <- res %>% filter(gender == !!gender, group_id %in% group_ids, outcome %in% outcomes) %>%
+    mutate(item = droplevels(item))
   labs_g <- d %>% distinct(group_id, group) %>% arrange(group_id)
   dodge <- position_dodge(width = 0.82)
   ggplot(d, aes(x = item, y = estimate - 1, fill = group_id)) +
@@ -123,7 +124,7 @@ plot_gender <- function(gender, title) {
          caption = paste0("Medias predichas del modelo SET 4b (muestra completa, ocupación controlada), IC 95% con errores CR2 por encuestado.\n",
                           "(inv.) = 8 − puntaje. * Diferencia con el primer grupo (sin hijos, ", if (gender == "Mujer") "soltera" else "soltero",
                           ", sin planes), p < 0,05.")) +
-    guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
+    guides(fill = guide_legend(nrow = if (length(group_ids) > 2) 2 else 1, byrow = TRUE)) +
     theme_minimal(base_size = 12) +
     theme(plot.title = element_text(face = "bold", colour = ink, size = 15),
           axis.text = element_text(colour = soft), axis.title.y = element_text(colour = soft, size = 10),
@@ -138,6 +139,15 @@ fig_w <- plot_gender("Mujer", "Mujeres")
 fig_m <- plot_gender("Hombre", "Hombres")
 ggsave(out_path("fig_key_groups_mujeres.png"), fig_w, width = 10, height = 5.6, dpi = 300, bg = "white")
 ggsave(out_path("fig_key_groups_hombres.png"), fig_m, width = 10, height = 5.6, dpi = 300, bg = "white")
+
+# Version reducida: solo G1 vs G2 (sin hijos; soltero/a sin planes vs casado/a con planes
+# en 2 anos) en atraso/ausencia, renuncia y buena inversion (invertida).
+sub_groups   <- c("G1", "G2")
+sub_outcomes <- c("expected_late_absence", "expected_quit_work", "good_investment_score")
+fig_w2 <- plot_gender("Mujer", "Mujeres", sub_groups, sub_outcomes)
+fig_m2 <- plot_gender("Hombre", "Hombres", sub_groups, sub_outcomes)
+ggsave(out_path("fig_g1_g2_mujeres.png"), fig_w2, width = 7.5, height = 5.4, dpi = 300, bg = "white")
+ggsave(out_path("fig_g1_g2_hombres.png"), fig_m2, width = 7.5, height = 5.4, dpi = 300, bg = "white")
 
 cat("\n=== Medias predichas (escala graficada) y diferencia con G1 ===\n")
 print(as.data.frame(res %>% transmute(gender, group_id, outcome = str_trunc(outcome, 22),
