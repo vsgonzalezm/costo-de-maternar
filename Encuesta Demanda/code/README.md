@@ -23,6 +23,7 @@ tiene un `<NN>_MANIFEST.csv`. Así, cualquier tabla/figura se rastrea a su scrip
 | 19 | `moderation` | Moderación por características del evaluador (exploratorio; no está en `00_run_all.R`) |
 | 20 | `contrasts_corrected` | H1/H2 y H4–H7 desde SET 4b, H16 como diferencia de penalizaciones (SET 4a), "grupo más penalizado" (H3), medias por celda. **Reemplaza** las filas H1, H2, H4–H7 y H16 de `10`; la tabla confirmatoria del paper es `20_confirmatory_contrasts_corrected.csv` |
 | 21 | `exploratory_conversion` | Exploratorio (suplementario): asociación entre acomodaciones esperadas y evaluación, por género del postulante |
+| 22 | `figures_key_groups` | Figuras de barras (mujeres / hombres, misma escala 1–7) con medias predichas de SET 4b para 4 grupos clave en atraso/ausencia, renuncia, nuevos desafíos, recomendación y buena inversión (los tres últimos invertidos); tabla con diferencias vs. el grupo de referencia |
 
 Otros: `helpers_tables_figures.R` (funciones compartidas 08/09/16/17), `design/` (diseño de viñetas,
 previo a la encuesta), `archive/` (versiones anteriores; `2026-10-02_pre_limpieza/` es copia íntegra
