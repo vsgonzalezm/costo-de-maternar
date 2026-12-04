@@ -98,9 +98,9 @@ tables_dir <- here("Paper_wos", "outputs", "tables")
 
 analysis_first_year <- 1995L
 analysis_last_year <- 2025L
-expected_analysis_papers <- 603L
+expected_analysis_papers <- 574L
 # El paper analiza 1995-2025: no hay registros antes de 1995 y 2026 se excluye
-# porque esta incompleto. La base oficial conserva sus 667 papers, pero el topic
+# porque esta incompleto. La base oficial conserva sus 638 papers, pero el topic
 # model principal usa solo el periodo comparable del manuscrito.
 
 
@@ -131,8 +131,8 @@ if (length(missing) > 0L) {
   )
 }
 
-if (nrow(corpus_raw) != 667L || anyDuplicated(corpus_raw$UT) > 0L) {
-  stop("La base oficial debe contener 667 UT unicas antes del corte temporal.")
+if (nrow(corpus_raw) != 638L || anyDuplicated(corpus_raw$UT) > 0L) {
+  stop("La base oficial debe contener 638 UT unicas antes del corte temporal.")
 }
 
 corpus <- corpus_raw |>
@@ -154,7 +154,7 @@ corpus <- corpus_raw |>
   filter(between(year, analysis_first_year, analysis_last_year))
 
 if (nrow(corpus) != expected_analysis_papers || anyDuplicated(corpus$UT) > 0L) {
-  stop("El corpus 1995-2025 debe contener 603 UT unicas.")
+  stop("El corpus 1995-2025 debe contener 574 UT unicas.")
 }
 
 # -----------------------------------------------------------------------------
@@ -820,7 +820,7 @@ dtm_sensitivity <- tokens_sensitivity |>
 # Esta segunda DTM agrega keywords y permite evaluar si ellas cambian los topics.
 
 if (nrow(dtm_primary) != nrow(corpus) || ncol(dtm_primary) < 10L) {
-  stop("La DTM principal debe contener los 603 papers y un vocabulario util.")
+  stop("La DTM principal debe contener los 574 papers y un vocabulario util.")
 }
 
 if (!requireNamespace("lpSolve", quietly = TRUE)) {
@@ -1167,7 +1167,7 @@ recommended_k <- model_selection |>
 # -----------------------------------------------------------------------------
 # 6. Estimar modelos finales y escoger una corrida estable
 # -----------------------------------------------------------------------------
-# Se vuelve a estimar sobre los 603 papers del periodo 1995-2025 solamente el k
+# Se vuelve a estimar sobre los 574 papers del periodo 1995-2025 solamente el k
 # recomendado. Se usan cinco semillas y se conserva la corrida mas central,
 # evitando presentar una solucion atipica dependiente de una inicializacion.
 
@@ -1367,59 +1367,33 @@ topic_distant_pairs <- map_dfr(
   most_distant_pair
 )
 
-review_representative <- outputs_recommended$papers |>
+# Validacion por el equipo: dos casos centrales y uno fronterizo. El par de
+# distancia TF-IDF queda como diagnostico separado porque hay muchos empates.
+topic_manual_review <- outputs_recommended$papers |>
   group_by(dominant_topic) |>
-  slice_max(topic_probability, n = 1L, with_ties = FALSE) |>
+  arrange(desc(topic_probability), UT, .by_group = TRUE) |>
+  filter(row_number() %in% c(1L, 2L, n())) |>
+  mutate(
+    review_reason = c("Representative: highest dominant gamma",
+                      "High membership: second-highest dominant gamma",
+                      "Borderline: lowest dominant gamma")[row_number()]
+  ) |>
   ungroup() |>
   transmute(
-    topic = dominant_topic,
-    review_reason = "Representative: highest dominant gamma",
-    pair_id = NA_character_,
+    topic = dominant_topic, review_reason, pair_id = NA_character_,
     UT, year, title, abstract, journal, keywords_analisis,
-    dominant_gamma = topic_probability,
-    pair_cosine_distance = NA_real_
-  )
-
-review_distant <- topic_distant_pairs |>
-  pmap_dfr(function(
-    topic, pair_id, UT_1, title_1, gamma_1, UT_2, title_2, gamma_2,
-    cosine_similarity, cosine_distance
-  ) {
-    tibble(
-      topic = topic,
-      review_reason = "Most textually distant pair within topic",
-      pair_id = pair_id,
-      UT = c(UT_1, UT_2),
-      title = c(title_1, title_2),
-      dominant_gamma = c(gamma_1, gamma_2),
-      pair_cosine_distance = cosine_distance
-    )
-  }) |>
-  left_join(
-    corpus |> select(UT, year, abstract, journal, keywords_analisis),
-    by = "UT"
-  ) |>
-  select(topic, review_reason, pair_id, UT, year, title, abstract, journal,
-         keywords_analisis,
-         dominant_gamma, pair_cosine_distance)
-
-topic_manual_review <- bind_rows(
-  review_representative,
-  review_distant
-) |>
-  arrange(topic, review_reason, desc(dominant_gamma), pair_id) |>
-  mutate(
-    substantive_theme = NA_character_,
-    fits_topic = NA_character_,
-    proposed_topic_name = NA_character_,
-    review_notes = NA_character_
+    dominant_gamma = topic_probability, pair_cosine_distance = NA_real_,
+    substantive_theme = NA_character_, fits_topic = NA_character_,
+    proposed_topic_name = NA_character_, review_notes = NA_character_
   )
 
 if (
   n_distinct(topic_manual_review$topic) != recommended_k ||
-    nrow(topic_manual_review) != 3L * recommended_k
+    nrow(topic_manual_review) != 3L * recommended_k ||
+    any(count(topic_manual_review, topic)$n != 3L) ||
+    anyDuplicated(topic_manual_review$UT) > 0L
 ) {
-  stop("La revision manual debe contener tres papers por topic.")
+  stop("La revision manual debe contener tres papers distintos por topic.")
 }
 
 # -----------------------------------------------------------------------------

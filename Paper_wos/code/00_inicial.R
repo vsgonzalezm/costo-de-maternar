@@ -475,21 +475,72 @@ exclusiones_equipo <- tribble(
   "WOS:000417488800004",
   "Revision sistematica y metaanalisis de estudios existentes",
   "WOS:001518615700022",
-  "Revision de literatura sobre rendicion de cuentas sin experimento primario"
+  "Revision de literatura sobre rendicion de cuentas sin experimento primario",
+  # Adjudicacion de la revision de Isidora (03-dic-2026): 32 casos de Other y uno detectado en topicos.
+  "WOS:000246451500006", "Optimizacion matematica de paquetes y precios sin prueba experimental empirica",
+  "WOS:000292803300004", "Discusion metodologica y etica de experimentos previos; sin prueba experimental propia",
+  "WOS:000389549900004", "Marco de reconciliacion aplicado a una encuesta observacional",
+  "WOS:000393009300010", "Experimento natural con actas electorales y presencia de fiscales no asignada por el equipo",
+  "WOS:000411345100010", "Estudio de caso de juntas comunales; comparacion cualitativa",
+  "WOS:000427339200019", "Encuestas y votos del plebiscito; exposicion televisiva observada",
+  "WOS:000436226100023", "Diferencias en diferencias con ventas inmobiliarias antes y despues del 11-S",
+  "WOS:000460656200008", "Revision de literatura sobre barreras al ahorro formal",
+  "WOS:000470874800005", "Analisis multinivel de encuesta observacional del Barometro de las Americas",
+  "WOS:000475161700001", "Analisis de datos electorales cubanos sin condiciones asignadas",
+  "WOS:000531026900004", "Panel de hogares y focalizacion observada de subsidios en Malawi",
+  "WOS:000611791600003", "Descripcion de encuesta panel; cita experimentos de lista ajenos",
+  "WOS:000570072200001", "Comparaciones anidadas y encuesta a lideres; sin manipulacion",
+  "WOS:000587843800022", "Prediccion de irregularidades en datos administrativos de contratacion",
+  "WOS:000594811500001", "Desarrollo y validacion psicometrica de escala; sin condiciones asignadas",
+  "WOS:000711979500006", "Analisis descriptivo de representacion en la profesion economica",
+  "WOS:000718118500002", "Estudio cualitativo comparativo de grupos preexistentes expuestos a la misma pelicula",
+  "WOS:000700970800001", "Modelo teorico de equilibrio general sin prueba experimental empirica",
+  "WOS:000913810000001", "Panel antes y despues de confinamiento; exposicion al shock no asignada",
+  "WOS:000939734500001", "Registros laborales y cambio contractual de la empresa; experimento natural",
+  "WOS:001026726200012", "Emparejamiento observacional de establecimientos del censo agropecuario",
+  "WOS:001132184100001", "Revision de literatura sobre pagos moviles e interoperabilidad",
+  "WOS:000919261400001", "Teoria y evidencia observacional sobre fraude electoral y guerras civiles",
+  "WOS:001197006800003", "Encuesta observacional y modelo de ecuaciones estructurales",
+  "WOS:001246758300001", "Campana de transporte evaluada con registros longitudinales; pendiente verificar el comparador en texto completo",
+  "WOS:001335965800006", "Descripcion historica del mercado de remesas",
+  "WOS:001353397600001", "Revision sistematica sobre participacion en programas de conservacion",
+  "WOS:001325764200001", "Comparacion cuasiexperimental de composicion escolar preexistente",
+  "WOS:001389955400003", "Modelos observacionales de inversion con datos transnacionales",
+  "WOS:001414046900001", "Cruce observacional de resultados electorales y gestion de desastres",
+  "WOS:001460501600003", "Modelo teorico sobre reliquidaciones tributarias sin prueba experimental empirica",
+  "WOS:001510000000001", "Marco conceptual para futuros experimentos en turismo",
+  "WOS:000465454600002", "Conjoint elipsoidal: seccion 6 compara algoritmos mediante simulaciones Monte Carlo"
 )
 
-papers_excluir <- union(exclusiones_revision$UT, exclusiones_equipo$UT)
+# Reincorporaciones acordadas despues de cotejar el diseno con los articulos.
+# El Excel de octubre y la lista anterior conservan la decision original.
+papers_reincorporar <- c(
+  "WOS:000339942800009", # Dos experimentos de lista propios con asignacion aleatoria
+  "WOS:001233364700001", # Seguimiento que analiza el contraste de campo aleatorizado
+  "WOS:000184588000008", # Conjoint de preferencias de productores por rasgos de ganado
+  "WOS:000184588000010"  # Experimento de eleccion sobre atributos de cerdos criollos
+)
 
-if (length(papers_excluir) != 56L) {
-  stop("Se esperaban 56 exclusiones unicas.")
+papers_excluidos_previamente <- union(exclusiones_revision$UT, exclusiones_equipo$UT)
+if (!all(papers_reincorporar %in% papers_excluidos_previamente)) {
+  stop("Hay reincorporaciones que no coinciden con exclusiones previas.")
+}
+papers_excluir <- setdiff(papers_excluidos_previamente, papers_reincorporar)
+
+if (length(papers_excluir) != 85L) {
+  stop("Se esperaban 85 exclusiones unicas.")
 }
 
 candidatos_elegibles <- candidatos_corregidos |>
-  filter(!UT %in% papers_excluir)
+  filter(!UT %in% papers_excluir) |>
+  mutate(
+    review_status = if_else(UT %in% papers_reincorporar, "keep", review_status),
+    exclude_reason = if_else(UT %in% papers_reincorporar, NA_character_, exclude_reason)
+  )
 
-if (nrow(candidatos_elegibles) != 1081L ||
+if (nrow(candidatos_elegibles) != 1052L ||
     anyDuplicated(candidatos_elegibles$UT) > 0L) {
-  stop("Despues de excluir deben quedar 1.081 candidatos con UT unica.")
+  stop("Despues de excluir deben quedar 1.052 candidatos con UT unica.")
 }
 
 # 4. Seleccion de papers con afiliacion LatAm -------------------------------
@@ -541,21 +592,21 @@ base_oficial <- candidatos_elegibles |>
   inner_join(paises_latam_por_paper, by = "UT") |>
   mutate(affi_latam = TRUE)
 
-if (nrow(base_oficial) != 667L || anyDuplicated(base_oficial$UT) > 0L) {
-  stop("La base oficial debe contener exactamente 667 papers con UT unica.")
+if (nrow(base_oficial) != 638L || anyDuplicated(base_oficial$UT) > 0L) {
+  stop("La base oficial debe contener exactamente 638 papers con UT unica.")
 }
 
-# Deben quedar 666 papers de la busqueda endogena original y un paper recuperado
+# Deben quedar 637 papers de la busqueda endogena original y un paper recuperado
 # desde la otra busqueda cuya afiliacion argentina fue completada manualmente.
 recuperados_fuera_busqueda_endogena <- base_oficial |>
   filter(!en_busqueda_endogena) |>
   pull(UT)
 
 if (
-  sum(base_oficial$en_busqueda_endogena) != 666L ||
+  sum(base_oficial$en_busqueda_endogena) != 637L ||
     !identical(recuperados_fuera_busqueda_endogena, "WOS:001488694300001")
 ) {
-  stop("No se reproduce la conciliacion esperada de 666 + 1 papers.")
+  stop("No se reproduce la conciliacion esperada de 637 + 1 papers.")
 }
 
 # Control especifico de los cinco falsos positivos encontrados.
@@ -571,7 +622,7 @@ if (any(falsos_new_mexico %in% base_oficial$UT)) {
   stop("Un paper afiliado solo a New Mexico fue clasificado como Mexico.")
 }
 
-# Desde este punto se trabaja exclusivamente con los 667 papers oficiales.
+# Desde este punto se trabaja exclusivamente con los 638 papers oficiales.
 
 # 5. Abstracts y keywords ---------------------------------------------------
 
@@ -582,6 +633,9 @@ base_oficial <- base_oficial |>
       !is.na(DE_manual) & str_squish(DE_manual) != "" ~ DE_manual,
       TRUE ~ NA_character_
     ),
+    # bibliometrix escribe el texto "NA" cuando WoS no trae DE ni ID (3 registros
+    # verificados en los TXT originales); se trata como dato faltante.
+    KW_Merged = na_if(str_squish(KW_Merged), "NA"),
     keywords_analisis = case_when(
       !is.na(keywords_autor) & str_squish(keywords_autor) != "" ~ keywords_autor,
       !is.na(KW_Merged) & str_squish(KW_Merged) != "" ~ KW_Merged,
@@ -591,7 +645,7 @@ base_oficial <- base_oficial |>
       !is.na(DE) & str_squish(DE) != "" ~ "author_original",
       !is.na(DE_manual) & str_squish(DE_manual) != "" ~ "author_manual",
       !is.na(KW_Merged) & str_squish(KW_Merged) != "" ~ "wos_generated",
-      TRUE ~ "missing"
+      TRUE ~ "no_disponible_en_WoS"
     )
   )
 
@@ -603,7 +657,13 @@ if (any(
   is.na(base_oficial$keywords_analisis) |
     str_squish(base_oficial$keywords_analisis) == ""
 )) {
-  stop("La base oficial contiene papers sin keywords disponibles.")
+  sin_kw <- base_oficial$UT[is.na(base_oficial$keywords_analisis) |
+                              str_squish(base_oficial$keywords_analisis) == ""]
+  esperados <- c("WOS:000072096700001", "WOS:000328740000010", "WOS:001485384500030")
+  if (!setequal(sin_kw, esperados)) {
+    stop("Hay papers sin keywords distintos de los 3 verificados: ", paste(sin_kw, collapse = ", "))
+  }
+  message("Sin keywords en WoS (verificado en TXT original): ", paste(sin_kw, collapse = ", "))
 }
 
 # 6. Core areas -------------------------------------------------------------
@@ -791,12 +851,43 @@ des_exp_manual <- tribble(
   "WOS:000678985800001", "Correspondence experiment/audit",
   "WOS:001371819100001", "Field experiment",
   "WOS:001440404900001", "Field experiment",
-  "WOS:001613498700003", "Field experiment"
+  "WOS:001613498700003", "Field experiment",
+  # Disenos verificados para los cuatro articulos reincorporados.
+  "WOS:000339942800009", "List experiment",
+  "WOS:001233364700001", "Field experiment",
+  "WOS:000184588000008", "Conjoint",
+  "WOS:000184588000010", "Choice experiment",
+  # Decision por UT tras cotejar notas de Isidora y diseno reportado.
+  "WOS:000385981800014", "Conjoint", # Evaluacion humana de perfiles factoriales de tomate
+  "WOS:001408493300001", "Survey experiment", # Asignacion de informacion en encuesta a estudiantes
+  "WOS:000717846100001", "List experiment", # Listas asignadas para medir compra de votos y evasion
+  "WOS:001190815300001", "List experiment", # Componente de lista asignado en un estudio mixto
+  "WOS:000805823400022", "Lab-in-the-field experiment", # Diseno 2x2 con variacion del beneficiario en tarea real
+  # Revision 03-dic-2026 de los 31 papers que solo tenian la etiqueta generica
+  # "Online experiment": se reasignan solo los que el abstract describe con claridad.
+  "WOS:000617183000001", "Survey experiment", # Apoyo a estrategias COVID asignado al azar segun tipo de justificacion
+  "WOS:001270681900001", "Survey experiment", # Experimento online (Facebook) con mensajes de normas sociales sobre soborno
+  "WOS:001033075900001", "Factorial experiment/survey", # Diseno factorial 2x2 de producto x pareja en comunicacion
+  "WOS:001128266600001", "Laboratory experiment", # Tres estudios: uno online y dos en laboratorio
+  "WOS:001366644200001", "Laboratory experiment", # Estudios 1 y 3 en laboratorio, estudio 2 online
+  "WOS:000926252100001", "Experimental game", # Tarea de trampa con pago (dado/numero)
+  "WOS:001475174400002", "Experimental game", # Tarea de mentira con dado y donacion a caridad
+  "WOS:001073107300001", "Experimental game", # Tarea incentivada de cumplimiento tributario
+  "WOS:000706054000019", "Contingent valuation (randomized bids)" # Copagos aleatorios y respuesta de aceptacion del hogar; Energy Policy, seccion 3
 )
+
+# Si la asignacion manual es especifica, se quitan las etiquetas genericas que
+# el texto habia generado automaticamente. Excepcion: estudios mixtos online +
+# laboratorio, donde se conservan ambas.
+mantener_online <- c("WOS:001128266600001", "WOS:001366644200001")
+etiquetas_genericas <- c("Online experiment", "Experimental methods", "Other experimental design")
 
 des_exp_por_paper <- bind_rows(
   des_exp_por_paper |>
-    separate_rows(des_exp, sep = "\\s*;\\s*"),
+    separate_rows(des_exp, sep = "\\s*;\\s*") |>
+    filter(!(UT %in% des_exp_manual$UT &
+               des_exp %in% etiquetas_genericas &
+               !(UT %in% mantener_online & des_exp == "Online experiment"))),
   des_exp_manual
 ) |>
   distinct(UT, des_exp) |>
@@ -834,8 +925,8 @@ base_oficial <- base_oficial |>
   select(any_of(columnas_oficiales)) |>
   arrange(as.integer(PY), UT)
 
-if (nrow(base_oficial) != 667L || n_distinct(base_oficial$UT) != 667L) {
-  stop("La base oficial final no conserva 667 papers unicos.")
+if (nrow(base_oficial) != 638L || n_distinct(base_oficial$UT) != 638L) {
+  stop("La base oficial final no conserva 638 papers unicos.")
 }
 
 # Verifica que el mapa anidado conserve una posicion unica por autor y que
@@ -859,9 +950,9 @@ n_c3_manuales <- sum(
 # script se detiene antes de sobrescribir la base oficial y obliga a revisar
 # si se modifico el archivo de entrada o el vinculo por posicion de autor.
 if (
-  n_filas_autor_paper != 2393L ||
-    n_c1_manuales != 1829L ||
-    n_c3_manuales != 1885L
+  n_filas_autor_paper != 2319L ||
+    n_c1_manuales != 1790L ||
+    n_c3_manuales != 1843L
 ) {
   stop(
     "El mapa autor-afiliacion no coincide con la revision manual vigente: ",

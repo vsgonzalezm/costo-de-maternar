@@ -47,8 +47,8 @@ topic_path <- file.path(tables_dir, "topic_model_affi_latam.xlsx")
 
 analysis_first_year <- 1995L
 analysis_last_year <- 2025L
-expected_analysis_papers <- 603L
-# La base oficial conserva 667 papers hasta julio de 2026. Todos los outputs
+expected_analysis_papers <- 574L
+# La base oficial conserva 638 papers hasta julio de 2026. Todos los outputs
 # principales usan 1995-2025: no hay registros antes de 1995 y 2026 es parcial.
 
 five_year_levels <- c(
@@ -127,8 +127,8 @@ if (length(missing_official) > 0L) {
   )
 }
 
-if (nrow(base_oficial) != 667L || anyDuplicated(base_oficial$UT) > 0L) {
-  stop("La base oficial debe contener 667 UT unicas.")
+if (nrow(base_oficial) != 638L || anyDuplicated(base_oficial$UT) > 0L) {
+  stop("La base oficial debe contener 638 UT unicas.")
 }
 
 authors_long <- read_excel(descriptive_path, sheet = "Authors_long")
@@ -158,7 +158,7 @@ if (
     !setequal(topic_gamma$UT, paper_dominant$UT) ||
     any(!topic_gamma$UT %in% base_oficial$UT)
 ) {
-  stop("Los resultados de 06 no cubren los 603 papers de 1995-2025.")
+  stop("Los resultados de 06 no cubren los 574 papers de 1995-2025.")
 }
 
 papers <- base_oficial |>
@@ -192,7 +192,7 @@ if (
     any(is.na(papers$year)) ||
     anyDuplicated(papers$UT) > 0L
 ) {
-  stop("El universo analitico debe contener 603 UT unicas de 1995-2025.")
+  stop("El universo analitico debe contener 574 UT unicas de 1995-2025.")
 }
 
 core_area_long <- papers |>
@@ -254,7 +254,9 @@ verify_wos_year_counts <- function(path) {
 regional_files <- tribble(
   ~region, ~experimental_file, ~total_file,
   "Latin America",
-  file.path(raw_dir, "experimental", "latam_exp.txt"),
+  # El n experimental de America Latina sale del corpus validado (nrow(papers)),
+  # no de una exportacion regional; por eso no se lee ningun TXT (latam_exp.txt archivado).
+  NA_character_,
   file.path(region_dir, "latam_gral.txt"),
   "United States",
   file.path(raw_dir, "experimental", "usa_exp.txt"),
@@ -265,11 +267,11 @@ regional_files <- tribble(
 )
 
 # Las seis exportaciones regionales se revisan antes de sumar.
-walk(c(regional_files$experimental_file, regional_files$total_file), verify_wos_year_counts)
+walk(na.omit(c(regional_files$experimental_file, regional_files$total_file)), verify_wos_year_counts)
 
 table2_regions <- regional_files |>
   mutate(
-    experimental = map(experimental_file, read_wos_year_counts),
+    experimental = map(experimental_file, ~ if (is.na(.x)) tibble(year = integer(), n = numeric()) else read_wos_year_counts(.x)),
     total = map(total_file, read_wos_year_counts)
   ) |>
   transmute(
@@ -311,7 +313,7 @@ table3_disciplines <- table3_long |>
     Percent_of_papers = round(100 * Total / expected_analysis_papers, 1)
   ) |>
   arrange(desc(Total), core_area)
-# El porcentaje usa como denominador los 603 papers analiticos. Como un paper
+# El porcentaje usa como denominador los 574 papers analiticos. Como un paper
 # puede pertenecer a mas de una disciplina, los porcentajes no suman 100%.
 
 # -----------------------------------------------------------------------------
@@ -368,6 +370,7 @@ method_family_map <- tribble(
   "Factorial experiment/survey", "Survey-based experiments",
   "List experiment", "Survey-based experiments",
   "Online experiment", "Survey-based experiments",
+  "Contingent valuation (randomized bids)", "Survey-based experiments",
   "Field experiment", "Field/lab interventions",
   "Lab-in-the-field experiment", "Field/lab interventions",
   "Laboratory experiment", "Field/lab interventions",
@@ -414,7 +417,7 @@ method_families <- bind_rows(
   )
 
 if (n_distinct(method_families$UT) != expected_analysis_papers) {
-  stop("Table 5 debe clasificar los 603 papers en una familia u Other.")
+  stop("Table 5 debe clasificar los 574 papers en una familia u Other.")
 }
 
 other_method_audit <- method_families |>
@@ -532,11 +535,17 @@ latam_countries <- c(
   "Puerto Rico", "Uruguay", "Venezuela"
 )
 
+# Los 45 paises/territorios de la busqueda regional (CU) de Europa, con los
+# nombres ya estandarizados: Inglaterra, Escocia, Gales e Irlanda del Norte se
+# agrupan en United Kingdom y "Turkiye" en Turkey, por eso quedan 41 nombres.
 europe_countries <- c(
-  "Austria", "Belgium", "Croatia", "Czechia", "Denmark", "Finland",
-  "France", "Germany", "Hungary", "Ireland", "Italy", "Netherlands",
-  "Norway", "Poland", "Portugal", "Russia", "Slovakia", "Spain",
-  "Sweden", "Switzerland", "Turkey", "United Kingdom"
+  "Albania", "Austria", "Belarus", "Belgium", "Bosnia & Herceg", "Bulgaria",
+  "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France",
+  "Germany", "Greece", "Hungary", "Iceland", "Ireland", "Italy", "Kosovo",
+  "Latvia", "Lithuania", "Luxembourg", "Malta", "Montenegro", "Netherlands",
+  "North Macedonia", "Norway", "Poland", "Portugal", "Romania", "Russia",
+  "Serbia", "Slovakia", "Slovenia", "Spain", "Sweden", "Switzerland",
+  "Turkey", "Ukraine", "United Kingdom"
 )
 
 origin_levels <- c(
@@ -581,7 +590,7 @@ if (
   nrow(paper_origin) != expected_analysis_papers ||
     !all(paper_origin$has_latam)
 ) {
-  stop("Figure 5: los 603 papers deben tener al menos un autor LatAm.")
+  stop("Figure 5: los 574 papers deben tener al menos un autor LatAm.")
 }
 
 table_figure5_origin <- paper_origin |>
@@ -613,7 +622,7 @@ table_figure5_origin <- table_figure5_origin |>
 
 # Origen por disciplina (total en el tiempo). Las disciplinas se superponen: un
 # paper cuenta en cada disciplina a la que pertenece, asi que la suma de filas
-# supera 603 (mismo criterio de conteo no excluyente que Table 3).
+# supera 574 (mismo criterio de conteo no excluyente que Table 3).
 table_figure5_by_discipline <- paper_origin |>
   select(UT, origin) |>
   inner_join(
@@ -1380,7 +1389,7 @@ figure_topic_prevalence <- ggplot(
   ) +
   labs(
     title = "Overall topic prevalence",
-    subtitle = "Average topic proportion across the 603 papers",
+    subtitle = "Average topic proportion across the 574 papers",
     x = NULL,
     y = "Mean topic proportion (gamma)",
     caption = paste(
@@ -1450,10 +1459,10 @@ esci_audit <- papers |>
 
 notes <- tribble(
   ~output, ~note,
-  "All", "The official database contains 667 papers; the main analysis uses 603 papers published in 1995-2025. No eligible records occur before 1995 and 2026 is excluded because it is incomplete.",
+  "All", "The official database contains 638 papers; the main analysis uses 574 papers published in 1995-2025. No eligible records occur before 1995 and 2026 is excluded because it is incomplete.",
   "Table 2", "Regional totals sum annual Web of Science counts over 1995-2025 (articles and early access; counts by publication year). The Latin American experimental series is rebuilt from the validated corpus.",
   "Table 3", "Core disciplines are not mutually exclusive; a paper can contribute to more than one discipline.",
-  "Table 4", "Country mentions are not mutually exclusive. Percentages use the 603 analytical papers as denominator and therefore do not sum to 100%.",
+  "Table 4", "Country mentions are not mutually exclusive. Percentages use the 574 analytical papers as denominator and therefore do not sum to 100%.",
   "Table 5 / Figure 4", "Design families are not mutually exclusive. Other contains papers without a label mapped to the four predefined families and is retained for audit, but is not plotted in Figure 4.",
   "Table 6", "Average gamma is the primary topic measure; dominant-topic counts are a complementary simplification. Topics remain numbered pending manual substantive review.",
   "Figure 5", figure5_origin_note,
@@ -1472,9 +1481,9 @@ review_instructions <- tribble(
   ~seccion, ~instruccion,
   "Objetivo general", "Este archivo reune solamente los papers que requieren revision manual para validar los topicos y clasificar los metodos que aun quedaron en Other/not classified. No reemplaza la base oficial ni las tablas del manuscrito.",
   "Regla general", "No modificar las columnas que ya contienen identificadores, texto del paper, probabilidades o distancias. Completar unicamente las columnas manuales indicadas en estas instrucciones.",
-  "Hoja Revision topicos", str_c("Contiene ", nrow(topic_manual_review), " papers. Por topico se incluye un paper representativo y el par mas diferente entre los restantes, segun distancia textual TF-IDF."),
-  "Hoja Revision topicos", "topic identifica el topico numerado. review_reason indica por que se selecciono el paper: representative corresponde al caso mas representativo y distant_pair a uno de los dos casos mas diferentes. pair_id permite reconocer los dos integrantes del mismo par.",
-  "Hoja Revision topicos", "UT, year, title, abstract, journal y keywords_analisis permiten identificar y leer el paper. dominant_gamma es la proporcion del paper asignada a su topico dominante. pair_cosine_distance mide cuan diferentes son los dos papers del par: un valor mayor indica mayor distancia entre sus perfiles tematicos.",
+  "Hoja Revision topicos", str_c("Contiene ", nrow(topic_manual_review), " papers. Por topico se incluye un representante, otro de alta pertenencia y un caso fronterizo. La seleccion usa gamma del topico dominante."),
+  "Hoja Revision topicos", "topic identifica el topico numerado. review_reason distingue el representante, el segundo articulo con mayor gamma y el fronterizo de menor gamma.",
+  "Hoja Revision topicos", "UT, year, title, abstract, journal y keywords_analisis permiten identificar y leer el paper. dominant_gamma es la proporcion del paper asignada a su topico dominante.",
   "Tarea en Revision topicos", "Revisar juntos los tres papers de cada topic, leyendo al menos titulo, abstract y palabras clave. Si esos campos no bastan para decidir, consultar el texto completo del paper.",
   "Tarea en Revision topicos", "substantive_theme: escribir para cada paper una frase breve que resuma su tema sustantivo, sin describir solamente el metodo utilizado.",
   "Tarea en Revision topicos", "fits_topic: escribir yes, no o unclear segun si el paper comparte un tema sustantivo defendible con los otros dos papers del mismo topico.",
@@ -1490,16 +1499,8 @@ review_instructions <- tribble(
   "Hoja Mapa familias", "Muestra como cada metodo especifico se agrupa en las cuatro familias del paper: survey-based experiments; field/lab interventions; conjoint/choice designs; audit/correspondence designs. Usarla para completar method_family.",
   "Entrega", "Guardar el mismo archivo conservando todas las hojas y nombres de columnas. Antes de entregarlo, comprobar que cada decision manual tenga suficiente evidencia y que los casos unclear incluyan una explicacion en review_notes."
 )
-method_labels <- tibble(
-  specific_method = c(
-    "Survey experiment", "Vignette experiment/survey",
-    "Factorial experiment/survey", "List experiment", "Online experiment",
-    "Field experiment", "Lab-in-the-field experiment",
-    "Laboratory experiment", "Experimental game", "Controlled experiment",
-    "Randomized field intervention", "Conjoint", "Choice experiment",
-    "Audit study", "Correspondence experiment/audit", "Resume/CV audit"
-  )
-)
+method_labels <- method_family_map |>
+  transmute(specific_method = experimental_method)
 
 # -----------------------------------------------------------------------------
 # 10. Exportar un Excel separado por tabla o figura

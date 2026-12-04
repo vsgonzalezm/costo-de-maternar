@@ -80,9 +80,9 @@ Data
 
 - Robustness (appendix): all main results excluding ESCI.
 
-Figure 1. Flow diagram (PRISMA type)
+Figure 1. Flow diagram of WoS retrieval, deduplication, documented exclusions, affiliation checks and the final analytical corpus (574 articles).
 
-Table 1. Queries, n total, n after different filtering stages.
+Table 1. Queries and record counts at each stage, from the two WoS exports to the final analytical corpus.
 
 Methods
 
@@ -110,13 +110,13 @@ In text: Number of experimental-method publications in total and during 2016--20
 
 Table 2. Total number of experimental-method papers and total social-science production by region (Latin America, U.S. and Europe), 1995--2025. These absolute counts contextualize the relative rates in Figure 2.
 
-Table 3. Total production of Latin America-affiliated experimental-method papers by discipline and five-year range, 1995--2025, including each discipline's total and share of the 611-paper analytical corpus. Disciplines are not mutually exclusive, so percentages do not sum to 100%.
+Table 3. Total production of Latin America-affiliated experimental-method papers by discipline and five-year range, 1995--2025, including each discipline's total and share of the 574-paper analytical corpus. Disciplines are not mutually exclusive, so percentages do not sum to 100%.
 
-Table 4. Total production by Latin American country affiliation, for 1995--99, 2000--09, 2010--19 and 2020--25, including the total and each country's share of the 611-paper analytical corpus. Countries are not mutually exclusive, so percentages do not sum to 100%.
+Table 4. Total production by Latin American country affiliation, for 1995--99, 2000--09, 2010--19 and 2020--25, including the total and each country's share of the 574-paper analytical corpus. Countries are not mutually exclusive, so percentages do not sum to 100%.
 
-Table 5. Experimental-design family by discipline: number of papers and percentage within discipline. Use four families (survey-based experiments; field/lab interventions; conjoint/choice designs; audit/correspondence designs). Families and disciplines are not mutually exclusive. Retain a paper-level audit of Other/not classified and complete its manual review before freezing the table.
+Table 5. Experimental-design family by discipline: number of papers and percentage within discipline. Use four families (survey-based experiments; field/lab interventions; conjoint/choice designs; audit/correspondence designs). Families and disciplines are not mutually exclusive. Retain a paper-level audit of Other/not classified. The current run has zero residual cases; the family assignments remain subject to the external audit.
 
-Table 6. Top three topics by discipline in the Latin America-affiliated corpus, using average topic proportion (mean gamma) as the primary measure and dominant-topic counts as a complementary simplification. Report the full topic distribution in the appendix. The final model uses k = 8, selected by held-out perplexity, coherence, exclusivity and stability across seeds. Topics remain numbered until manual review of one representative paper and the most substantively distant pair within each topic.
+Table 6. Top three topics by discipline, using mean gamma and complementary dominant-topic counts. The current exploratory model selects k = 4 after a tie with k = 5. Topics remain numbered pending manual review.
 
 Figure 2. Experimental-method papers per 1,000 social-science papers, by region of affiliation and year, 1995--2025 (U.S., Europe and Latin America). Regional mentions are not mutually exclusive. Show annual values and a three-year moving-average alternative, and interpret the rates alongside the absolute counts in Table 2. The European and U.S. experimental series and the European general series were re-exported on 2026-11-25 with the same filters (articles and early access, 1990 to July 1, 2026, counts by publication year). Repeat the U.S. and Latin American general series on the same date and interpret the 2021 step in the Latin American denominator before using the comparison in the manuscript.
 
@@ -128,15 +128,15 @@ Figure 5. Origin and international collaboration of Latin America-affiliated exp
 
 Figure 6. Leadership measured by first-author affiliation (Latin America, U.S./Europe, or other/unknown) among Latin America-affiliated experimental papers, by discipline, 1995--2025. Report first-author country counts separately and present the corresponding-author comparison in Table A2.
 
-Figure 7. Top words for the k = 8 topic model in the Latin America-affiliated corpus. The x-axis reports beta, the probability of a word conditional on a topic. Keep topics numbered until the substantive validation and labeling stage; treat topic prevalence and assignment-strength plots as diagnostics rather than additional numbered manuscript figures.
+Figure 7. Top words for the k = 4 topic model in the Latin America-affiliated corpus. The x-axis reports beta, the probability of a word conditional on a topic. Keep topics numbered until the substantive validation and labeling stage; treat topic prevalence and assignment-strength plots as diagnostics rather than additional numbered manuscript figures.
 
 ### Items still pending before results are frozen
 
-- Complete Figure 1 and Table 1 with the query and filtering flow, including the overlap and deduplication stages.
+- Check the manuscript numbering for the completed Figure 1 and Table 1.
 - Produce the in-text regional counts for the full period and 2016--2025 directly from the final denominators.
 - Repeat the U.S. and Latin American general-production exports on the same date as the European ones, and test the 2021 step in the Latin American denominator with SSCI-only exports, before interpreting Figure 2. The European queries are recorded in docs/regional_series_search_record.md.
-- Complete the manual review of papers classified as Other/not classified before finalizing Table 5 and Figure 4.
-- Complete the substantive review and labeling of the eight topics before finalizing Table 6 and Figure 7.
+- Audit the assigned design families before finalizing Table 5 and Figure 4.
+- Complete substantive review and labeling of the four exploratory topics before finalizing Table 6 and Figure 7.
 - Implement the appendix robustness results excluding ESCI; the current ESCI audit identifies coverage but does not yet re-estimate the main outputs without ESCI.
 - Complete Table A1 for the focus-based corpus and the appendix summary of partial 2026 data.
 - Combine the temporal and discipline components of Figure 5 into a single two-panel manuscript figure, or decide which component belongs in the appendix.

@@ -41,7 +41,7 @@ CU=("Albania" OR "Austria" OR "Belarus" OR "Belgium" OR "Bosnia & Herceg" OR "Bu
 
 Not re-exported in this round: `usa_gral.txt` (1,599,037), `latam_gral.txt` (166,291) and `latam_exp.txt` (rebuilt from the validated corpus, 675 records, 611 in 1995-2025). They should be repeated on the same date.
 
-## Table 2 values after the update (1995-2025)
+## Historical Table 2 values from the November 25 export round (1995–2025)
 
 | Region | Experimental | General | Per 1,000 | Experimental 2016-2025 |
 |---|---|---|---|---|
@@ -64,3 +64,8 @@ The country tables and totals recorded earlier for Europe (search a, 1,703,183 a
 - Repeat `usa_gral` and `latam_gral` on the same date as the European exports.
 - Test the 2021 step in the Latin American denominator (7,333 in 2020, 18,243 in 2021) with exports limited to SSCI.
 - Confirm that the 500-record threshold produces the final European country list.
+
+## Update from the December 4 analytical run
+
+The current Latin American experimental count is 574 (484 in 2016–2025). On the existing denominator of 155,258, this is 3.70 per 1,000. The current numerator is regenerated from the curated corpus. The earlier [latam_exp.txt](../data/raw/experimental/latam_exp.txt) is retained as a historical reference and is no longer read by the regional analysis.
+The existing Latin American general export increases from 7,333 in 2020 to 18,243 in 2021. Re-run the same combined query with the same dates and document types, export by Publication Years, and compare all Core Collection editions, the same selection with ESCI excluded, and SSCI alone. Compare source titles and ISSNs for 2019–2023 to trace the increase if it persists. These checks are pending.
