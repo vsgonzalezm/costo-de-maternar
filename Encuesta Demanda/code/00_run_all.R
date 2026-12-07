@@ -7,7 +7,9 @@
 proj <- if (dir.exists(here::here("Encuesta Demanda", "data"))) here::here("Encuesta Demanda") else here::here()
 steps <- c(
   # Datos y control de calidad
-  "01_prepare_long_dataset", "02_labels_timing_quality_flags", "03_descriptives",
+  "01_prepare_long_dataset", "02_labels_timing_quality_flags",
+  "23_flags_cargo_estado_laboral",   # agrega flags de cargo/estado laboral a la base; debe ir justo despues de 02
+  "03_descriptives",
   "04_timing_checks", "05_response_time_metrics", "06_indices_reliability",
   # BASELINE: muestra pooled, ocupacion como control
   "07_fit_models_baseline", "08_tables_baseline", "09_figures_coefficients_baseline",

@@ -1,0 +1,8 @@
+ESTADO_LABORAL_INFERIDO,ESTADO_LABORAL_FUENTE,n
+Desocupado,texto P10,20
+Desocupado,texto P10 y P12,1
+Desocupado,texto P12,1
+Inactivo,texto P10,6
+Inactivo,texto P12,2
+Ocupado,NA,1415
+Sin horas remuneradas (P15=0),solo P15 = 0,4
