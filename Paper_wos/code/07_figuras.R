@@ -1,7 +1,8 @@
 #-----------------------------------------------
 # 07 - Figuras
-# Este script genera las FIGURAS 2 Y 3 del paper de metodos experimentales
+# Este script genera las FIGURAS 1, 2 Y 3 del paper de metodos experimentales
 # (ver Outline_current, seccion Results):
+#   - Figura 1: flujo de seleccion del corpus (conteos de 00_inicial.R)
 #   - Figura 2: produccion relativa por region de afiliacion (Latam, USA, Europa)
 #   - Figura 3: produccion relativa por disciplina (Latam)
 # Borrador basado en archive/pipeline_pre_affi_latam_2026-11-05/code/
@@ -20,10 +21,12 @@
 #   raw/experimental/{latam,usa,europa}_exp.txt          -> numeradores Fig. 2
 #   raw/totales denominador/por region-año/*_gral.txt    -> denominadores Fig. 2
 #   intermediate/base_oficial.rds                        -> numeradores LatAm en Figs. 2 y 3
+#   intermediate/flujo_seleccion.rds                     -> conteos de la Fig. 1
 #   raw/totales denominador/por disciplina-pais-año/     -> denominadores Fig. 3
 # No se usan raw/endogeno ni raw/laboratorio.
 #
 # Salidas (Paper_wos/outputs/):
+#   figures/figure1_corpus_selection.png
 #   figures/fig2_produccion_relativa_region.png (+ _suavizada)
 #   figures/fig3_produccion_relativa_disciplina_latam.png
 #   tables/figure2_data.xlsx
@@ -118,7 +121,9 @@ regiones <- tribble(
 
 # Las seis exportaciones regionales se revisan antes de calcular las tasas.
 # Usar el corpus curado para que el numerador LatAm refleje las exclusiones de 00.
-base_oficial <- readRDS(file.path(data_dir, "intermediate", "base_oficial.rds"))
+base_oficial <- readRDS(file.path(data_dir, "intermediate", "base_oficial.rds")) |>
+  # Solo 1995-2025: 2026 no entra en numeradores ni denominadores.
+  filter(between(as.integer(PY), anio_min, anio_max))
 latam_anual <- base_oficial |>
   transmute(year = as.integer(PY)) |>
   count(year, name = "n")
@@ -279,5 +284,86 @@ fig3_plot <- ggplot(fig3_data, aes(year)) +
 
 ggsave(file.path(fig_dir, "fig3_produccion_relativa_disciplina_latam.png"), fig3_plot,
        width = 12, height = 7.6, dpi = 320, bg = "white")
+
+# =============================================================
+# FIGURA 1 - Flujo de seleccion del corpus
+# =============================================================
+# Los conteos vienen de intermediate/flujo_seleccion.rds, que escribe
+# 00_inicial.R junto con la base oficial. Asi la figura siempre coincide con la
+# base vigente (antes se dibujaba aparte con los numeros escritos a mano).
+
+flujo <- readRDS(file.path(data_dir, "intermediate", "flujo_seleccion.rds"))
+n_flujo <- set_names(flujo$n, flujo$etapa)
+fmt <- function(x) comma(x, big.mark = ",")
+
+if (n_flujo[["registros_unicos"]] - n_flujo[["exclusiones_documentadas"]] !=
+      n_flujo[["candidatos_evaluados"]] ||
+    n_flujo[["candidatos_evaluados"]] - n_flujo[["sin_afiliacion_elegible"]] !=
+      n_flujo[["base_oficial"]] ||
+    n_flujo[["base_oficial"]] - n_flujo[["registros_2026"]] !=
+      n_flujo[["corpus_analitico"]]) {
+  stop("Los conteos del flujo de seleccion no son consistentes entre etapas.")
+}
+
+cajas <- tribble(
+  ~xmin, ~xmax, ~ymin, ~ymax, ~tipo, ~texto,
+  3, 42, 80, 92, "principal", str_c("Affiliation search\n", fmt(n_flujo[["busqueda_afiliacion"]]), " records"),
+  51, 90, 80, 92, "principal", str_c("Supplementary text search\n", fmt(n_flujo[["busqueda_texto"]]), " records"),
+  16, 65, 60, 70, "principal", str_c(fmt(n_flujo[["registros_unicos"]]), " unique records\n", fmt(n_flujo[["coincidencias"]]), " common to both searches"),
+  66, 95, 50.5, 58.5, "lateral", str_c(fmt(n_flujo[["exclusiones_documentadas"]]), " documented\nexclusions"),
+  16, 65, 42, 52, "principal", str_c(fmt(n_flujo[["candidatos_evaluados"]]), " records assessed\nfor eligible affiliation"),
+  66, 95, 32.5, 40.5, "lateral", str_c(fmt(n_flujo[["sin_afiliacion_elegible"]]), " without verified\neligible affiliation"),
+  16, 65, 24, 34, "principal", str_c(fmt(n_flujo[["base_oficial"]]), " records with\neligible affiliation"),
+  66, 95, 14.5, 22.5, "lateral", str_c(fmt(n_flujo[["registros_2026"]]), " records in 2026\n(incomplete year)"),
+  16, 65, 6, 16, "final", str_c(fmt(n_flujo[["corpus_analitico"]]), " articles in the analysis\n", anio_min, "-", anio_max)
+)
+
+flechas <- tribble(
+  ~x, ~y, ~xend, ~yend,
+  22.5, 80, 36, 70,
+  70.5, 80, 46, 70,
+  40.5, 60, 40.5, 52,
+  40.5, 54.5, 66, 54.5,
+  40.5, 42, 40.5, 34,
+  40.5, 36.5, 66, 36.5,
+  40.5, 24, 40.5, 16,
+  40.5, 18.5, 66, 18.5
+)
+
+fig1_plot <- ggplot() +
+  geom_rect(
+    data = cajas,
+    aes(xmin = xmin, xmax = xmax, ymin = ymin, ymax = ymax, fill = tipo),
+    color = "#4B5563", linewidth = 0.6
+  ) +
+  geom_text(
+    data = cajas,
+    aes(x = (xmin + xmax) / 2, y = (ymin + ymax) / 2, label = texto),
+    size = 4.6, lineheight = 1.05, color = "#1F2937"
+  ) +
+  geom_segment(
+    data = flechas,
+    aes(x = x, y = y, xend = xend, yend = yend),
+    arrow = arrow(length = unit(0.12, "inches"), type = "open"),
+    color = "#4B5563", linewidth = 0.6
+  ) +
+  scale_fill_manual(
+    values = c(principal = "white", lateral = "#F2F4F4", final = "#78B7C5"),
+    guide = "none"
+  ) +
+  coord_cartesian(xlim = c(0, 100), ylim = c(4, 94), expand = FALSE) +
+  labs(
+    title = "Selection of the Latin America-affiliated corpus",
+    subtitle = "Web of Science Core Collection"
+  ) +
+  theme_void(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 20),
+    plot.subtitle = element_text(color = "#4B5563", size = 13, margin = margin(t = 4, b = 10)),
+    plot.margin = margin(20, 20, 20, 20)
+  )
+
+ggsave(file.path(fig_dir, "figure1_corpus_selection.png"), fig1_plot,
+       width = 8.1, height = 6.7, dpi = 320, bg = "white")
 
 message("Listo: figuras y tablas en Paper_wos/outputs/")

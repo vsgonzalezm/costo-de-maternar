@@ -29,22 +29,22 @@ La fuente es el documento original «Pasos que seguimos para búsqueda en WoS»,
 | Exportación textual | 839 | UT única dentro de los TXT de mención geográfica de origen. |
 | Coincidencias entre vías | 418 | UT presente en ambos conjuntos. |
 | Unión de candidatos | 1.137 | 298 solo por afiliación, 421 solo por texto y 418 en ambas vías. En coincidencias se usa la fila de afiliación y se mantienen las dos marcas de procedencia durante la auditoría. |
-| Bajas explícitas vigentes | 85 | Unión histórica de 44 decisiones del Excel de octubre y 47 UT del equipo, con 2 coincidencias y 4 reincorporaciones. |
-| Candidatos tras bajas explícitas | 1.052 | Conjunto sobre el que se comprueba el requisito de afiliación. |
+| Bajas explícitas vigentes | 103 | Unión histórica de 44 decisiones del Excel de octubre y 66 UT del equipo, con 2 coincidencias y 5 reincorporaciones. Incluye las 19 bajas y la reincorporación de la revisión manual de diciembre de 2026. |
+| Candidatos tras bajas explícitas | 1.034 | Conjunto sobre el que se comprueba el requisito de afiliación. |
 | Candidatos que no pasan la comprobación geográfica | 414 | Sin una dirección válida en los países elegibles según C1 original complementado. |
-| Base oficial | 638 | 637 procedentes de la vía por afiliación y 1 recuperado solo desde la vía textual. |
-| Corpus analítico 1995–2025 | 574 | Primer registro elegible en 1997. Los conteos anuales usan el año de publicación. |
+| Base oficial | 620 | 619 procedentes de la vía por afiliación y 1 recuperado solo desde la vía textual. |
+| Corpus analítico 1995–2025 | 556 | Primer registro elegible en 1997. Los conteos anuales usan el año de publicación. |
 | Registros de 2026 | 64 | Se conservan en la base oficial. El período de análisis excluye ese año incompleto. |
 
 Se aplicaron las correcciones de `base_octubre.xlsx` por UT. Un resumen manual no vacío se usa en el campo analítico `AB`. Las direcciones e instituciones se complementan con las entradas manuales y se mantienen por separado `C1_original`, `C3_original` y los campos curados. El chequeo posterior de Tania agrega o reemplaza afiliaciones en posiciones de autor verificadas por UT y nombre y registra las correcciones de correspondencia en `RP`.
 
 Para el filtro de los 14 países, el script extrae el último segmento de país de cada dirección de `C1`. El cotejo por segmento evita interpretar `New Mexico, USA` como México. Se verifican cinco falsos positivos conocidos. El registro `WOS:001488694300001`, recuperado desde la búsqueda textual, se conserva por su afiliación argentina documentada. La base final verifica UT única, DOI y títulos exactos no duplicados, títulos y años presentes, cobertura de texto y consistencia del mapa autor–afiliación.
 
-En descriptivos se recuperan los vínculos `[autor] dirección` de los TXT originales para las UT de la base oficial. Una dirección puede corresponder a varios autores y un autor puede tener varias direcciones. Las asignaciones manuales verificadas tienen prioridad en el mapa individual. Si hay un solo autor, una dirección sin corchetes es atribuible por descarte. El conteo por país del artículo usa las direcciones verificadas a nivel publicación, mientras que la primera autoría y la base larga usan los vínculos a nivel autor. La base de 638 tiene 2.319 filas autor–artículo, 2.901 direcciones atribuibles y seis casos de autores independientes documentados. Los nombres se normalizan de forma conservadora para el conteo. Las grafías completas distintas requieren evidencia adicional para fusionarse.
+En descriptivos se recuperan los vínculos `[autor] dirección` de los TXT originales para las UT de la base oficial. Una dirección puede corresponder a varios autores y un autor puede tener varias direcciones. Las asignaciones manuales verificadas tienen prioridad en el mapa individual. Si hay un solo autor, una dirección sin corchetes es atribuible por descarte. El conteo por país del artículo usa las direcciones verificadas a nivel publicación, mientras que la primera autoría y la base larga usan los vínculos a nivel autor. La base de 620 tiene 2.249 filas autor–artículo y seis casos de autores independientes documentados. Los nombres se normalizan de forma conservadora para el conteo. Las grafías completas distintas requieren evidencia adicional para fusionarse.
 
 ### Resúmenes y palabras clave
 
-Los 638 registros tienen resumen. De ellos, 635 tienen palabras clave analíticas. En 523 casos se usó DE original, en 11 se usó DE_manual y en 101 se usó KW_Merged. En los 101 casos de respaldo, los términos coinciden con los primeros diez de ID (Keywords Plus), o con todos si hay menos de diez. Tres UT carecen de palabras clave en los TXT originales: WOS:000072096700001, WOS:000328740000010 y WOS:001485384500030. El literal NA del importador se convirtió en dato faltante.
+Los 620 registros tienen resumen. De ellos, 617 tienen palabras clave analíticas. En 511 casos se usó DE original, en 11 se usó DE_manual y en 95 se usó KW_Merged. En los 95 casos de respaldo, los términos coinciden con los primeros diez de ID (Keywords Plus), o con todos si hay menos de diez. Tres UT carecen de palabras clave en los TXT originales: WOS:000072096700001, WOS:000328740000010 y WOS:001485384500030. El literal NA del importador se convirtió en dato faltante.
 
 ## 4. Revisión manual, exclusiones y reincorporaciones
 
@@ -79,6 +79,12 @@ El `WC` que sirvió para recuperar los registros y el mapa analítico de categor
 
 [00_inicial.R](../code/00_inicial.R) concatena título, resumen y palabras clave seleccionadas para buscar expresiones específicas mediante patrones. Si hay un método informativo, se suprimen etiquetas generales y la etiqueta `Online experiment` como modalidad redundante. Si falta un método específico se intenta, en orden, `Online experiment`, `Experimental methods` y `Other experimental design`. Las codificaciones manuales se aplican por UT y sustituyen las etiquetas genéricas. Se conserva Online experiment además de Laboratory experiment en dos artículos con ambos componentes. Una mención aislada a «experimental» o «randomized» no basta para identificar un diseño. El diccionario sigue siendo un procedimiento asistido por texto. La revisión residual no estima por sí sola la precisión ni la exhaustividad de los artículos que recibieron una familia automáticamente.
 
+**Cambio de diciembre de 2026: palabras clave usadas para clasificar diseños.** Desde la auditoría externa, el clasificador busca solo en título, resumen y palabras clave de autor (`DE` o `DE_manual`). Antes usaba `keywords_analisis`, que, cuando falta `DE`, recurre a Keywords Plus (`KW_Merged`). Keywords Plus se generan a partir de los títulos de las referencias citadas y no describen el artículo. Con esa fuente, 16 artículos recibieron etiquetas de diseño. Entre ellos había una revisión de literatura (WOS:000709341000002) y tres estudios observacionales (WOS:000695794700001, WOS:001080797400010, WOS:001541599500001) codificados como *Field experiment*. Al quitar Keywords Plus, cinco artículos con asignación aleatoria descrita en el resumen perdían su única etiqueta. Se codificaron a mano por UT (WOS:000429600800004, WOS:001230700200002, WOS:001252467200001, WOS:001352536300001 y WOS:000354033600002). `keywords_analisis` se mantiene sin cambios para el modelo de tópicos y los descriptivos. Los artículos que quedaron sin diseño elegible se resolvieron en la revisión manual descrita abajo.
+
+**Revisión manual de la auditoría (diciembre de 2026).** La auditoría reunió en una planilla los 72 artículos que requerían revisión humana: sin diseño elegible, familia dudosa, regla de elegibilidad pendiente, solo *Online experiment*, categoría WoS recuperada por coincidencia de palabra (p. ej. *Agricultural Economics & Policy*), etiquetas manuales nuevas y cuatro exclusiones a reconsiderar. Para cada artículo mostraba las disciplinas del query, todas sus core areas, el diseño codificado y todas sus familias. El equipo completó la planilla, guardada en `docs/revision_manual_auditoria.xlsx`. Resultado: 19 bajas del corpus, una reincorporación (WOS:000294411700004, experimento de elección con productores y afiliación en México), 3 exclusiones previas que se mantienen y 49 artículos que se conservan. Cinco artículos que solo tenían *Online experiment* pasaron a *Factorial experiment/survey* y WOS:000252981900030 pasó de *Conjoint* a *Choice experiment*; los demás conservan su diseño y su familia. Los artículos recuperados por coincidencia de palabra se mantuvieron salvo una revisión de literatura. Las decisiones se aplican por UT en [00_inicial.R](../code/00_inicial.R) (`exclusiones_equipo`, `papers_reincorporar`, `des_exp_manual` y `des_exp_reemplazo`) y [08_revision_manual.R](../code/08_revision_manual.R) comprueba, contra la planilla, que cada una quedó aplicada y que ningún artículo del corpus queda sin familia. El corpus analítico pasó de 574 a **556** artículos. El mapa de core areas está en [mapa_core_area.R](../code/mapa_core_area.R).
+
+**Exclusión de 2026 en todos los conteos.** La base oficial conserva 620 artículos como registro de lo que devolvió la búsqueda, pero el análisis cubre solo 1995–2025. Los scripts 05, 06, 07, 07_figuras y 08 filtran 2026 al cargar la base, de modo que esos 64 artículos no entran en descriptivos, tópicos, tablas, numeradores ni denominadores.
+
 En la revisión de la etiqueta Online experiment se verificaron ocho UT. WOS:000617183000001 y WOS:001270681900001 pasaron a encuesta. WOS:001033075900001 se codificó como factorial. WOS:001128266600001 y WOS:001366644200001 conservaron su componente en línea y añadieron laboratorio. WOS:000926252100001, WOS:001475174400002 y WOS:001073107300001 se codificaron como juegos experimentales.
 
 | Familia | Etiquetas específicas agrupadas | Qué distingue la familia |
@@ -96,7 +102,7 @@ Las series nacionales y regionales de referencia son conteos de WoS. El denomina
 
 Las series europea general y experimental y la estadounidense experimental se reexportaron el 25 de noviembre de 2026. La lista europea se introduce con términos de WoS, desglosa las cuatro naciones del Reino Unido e incluye `Turkey` y `Turkiye`. La validación de que el umbral de 500 reproduce todos los términos de la lista sigue pendiente. Los denominadores generales de Estados Unidos y América Latina proceden de exportaciones anteriores. Falta repetirlos en una misma fecha y comprobar el salto latinoamericano de 2021, incluido un contraste restringido a SSCI. El [registro regional](regional_series_search_record.md) conserva el historial de reemplazos y los totales de su ronda de exportación.
 
-La Figura 2 y la Tabla 2 reconstruyen el numerador de América Latina desde los 574 registros de la base oficial dentro del período analítico. El TXT histórico [latam_exp.txt](../data/raw/experimental/latam_exp.txt) se conserva como referencia y queda fuera del cálculo vigente.
+La Figura 2 y la Tabla 2 reconstruyen el numerador de América Latina desde los 556 registros de la base oficial dentro del período analítico. El TXT histórico [latam_exp.txt](../data/raw/experimental/latam_exp.txt) se conserva como referencia y queda fuera del cálculo vigente.
 
 Para colaboración y primera autoría, el script 07 usa 41 nombres europeos normalizados a partir de los 45 términos de la consulta regional. Agrupa Inglaterra, Escocia, Gales e Irlanda del Norte en United Kingdom y unifica Turkey y Turkiye. La Figura 5 clasifica cada artículo por las regiones presentes entre sus afiliaciones. Una afiliación múltiple de la misma persona puede contribuir a esa clasificación. En la Figura 6 se da prioridad a América Latina cuando el primer autor declara afiliaciones en distintas regiones.
 
@@ -104,11 +110,11 @@ El modelo de tópicos se estima **después de definir el corpus**. Usa título y
 
 La comparación disciplinaria usa el promedio de `gamma` y, como complemento, el número de artículos en que cada tópico es dominante. `Beta` describe la probabilidad de un término dentro de un tópico. La lectura cualitativa usa tres artículos distintos por tópico dominante: los dos con mayor gamma y el de menor gamma como caso fronterizo. Los temas se mantienen numerados mientras el equipo valida su interpretación. Una apariencia atípica en un tópico puede motivar la lectura de un artículo. La elegibilidad se determina por el diseño y el alcance ya establecidos.
 
-En esta corrida, las soluciones en orden de preferencia fueron 4 (13), 5 (13), 10 (15), 9 (16), 7 (17), 8 (17), 6 (21), con la suma de rangos entre paréntesis. El empate entre cuatro y cinco tópicos se resolvió a favor de cuatro por parsimonia. La solución sigue siendo exploratoria. La Tabla 2 registra 574 publicaciones experimentales latinoamericanas sobre 155.258 publicaciones generales (3,70 por 1.000).
+En la corrida con el corpus de 556 artículos (revisión manual de diciembre de 2026), las soluciones en orden de preferencia fueron 7 (14), 10 (14), 6 (15), 4 (16), 9 (16), 8 (18), 5 (19), con la suma de rangos entre paréntesis. El empate entre siete y diez tópicos se resolvió a favor de siete por parsimonia. Con el corpus anterior de 574 artículos la solución elegida era de cuatro tópicos; la lectura e interpretación de los tópicos debe revisarse para la nueva solución. La solución sigue siendo exploratoria. La Tabla 2 registra 556 publicaciones experimentales latinoamericanas sobre 155.258 publicaciones generales (3,58 por 1.000).
 
 ## 7. Reproducción y verificaciones pendientes
 
-Ejecutar desde la raíz del repositorio `00_inicial.R`, `05_descriptivos_bibliometricos.R`, `06_topic_model_exploratorio.R`, `07_resultados_paper.R` y `07_figuras.R`. Las primeras etapas producen la base oficial y los resultados de autoría y tópicos. Los scripts 07 reconstruyen las tablas y figuras desde esos insumos. El [borrador compartido](draft_current.md) contiene la versión de escritura del equipo. La sección 3 de este registro reúne los conteos para la Tabla 1. La [Figura 1](../outputs/figures/figure1_corpus_selection.png) se generó por separado con el flujo de selección verificado.
+Ejecutar desde la raíz del repositorio `00_inicial.R`, `05_descriptivos_bibliometricos.R`, `06_topic_model_exploratorio.R`, `07_resultados_paper.R`, `07_figuras.R` y `08_revision_manual.R`. Las primeras etapas producen la base oficial y los resultados de autoría y tópicos. Los scripts 07 reconstruyen las tablas y figuras desde esos insumos. El [borrador compartido](draft_current.md) contiene la versión de escritura del equipo. La sección 3 de este registro reúne los conteos para la Tabla 1. La [Figura 1](../outputs/figures/figure1_corpus_selection.png) la dibuja [07_figuras.R](../code/07_figuras.R) con los conteos que 00 guarda en `data/intermediate/flujo_seleccion.rds`.
 
 Pendientes para el manuscrito
 
@@ -149,25 +155,27 @@ CU=("Albania" OR "Austria" OR "Belarus" OR "Belgium" OR "Bosnia & Herceg" OR "Bu
 
 ## Apéndice B. Exclusiones vigentes por UT
 
-Los motivos se reproducen tal como están registrados en las dos fuentes de decisión. Algunos motivos de octubre conservan el lenguaje histórico de la revisión. Las cuatro reincorporaciones están documentadas en la sección 4 y se retiraron del conjunto activo de exclusiones. El estado provisional del estudio de cupones también se documenta en esa sección.
+Los motivos se reproducen tal como están registrados en las dos fuentes de decisión. Algunos motivos de octubre conservan el lenguaje histórico de la revisión. Las cinco reincorporaciones están documentadas en la sección 4 y se retiraron del conjunto activo de exclusiones. El estado provisional del estudio de cupones también se documenta en esa sección.
 
 | UT | Fuente | Motivo registrado |
 |---|---|---|
 | WOS:000182176400005 | Revision de octubre | No es ciencia social: el abstract indica que es un artículo metodológico de estadística (diseños de superficie de respuesta para experimentos industriales), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000225051100010 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000239004200006 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:000242796100007 | Revisión manual dic-2026 | Revisión de literatura |
 | WOS:000246451500006 | Decision del equipo | Optimizacion matematica de paquetes y precios sin prueba experimental empirica |
 | WOS:000268824100005 | Revision de octubre | No corresponde principalmente a Ciencias Sociales. Aunque usa un experimento de elección con productores, su objeto central son componentes de la agrobiodiversidad del maíz (riqueza de variedades, razas criollas, maíz transgénico); corresponde a ciencias agrícolas/zootecnia (recursos genéticos), no a fenómenos sociales. Mismo tipo que los ejemplos señalados por la profesora (filas 7 y 8). |
 | WOS:000271116400042 | Revision de octubre | No es ciencia social: el abstract indica que es un estudio de ingeniería de producción (capacidad de respuesta de un sistema productivo de la industria del vestuario), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000276604000009 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000292803300004 | Decision del equipo | Discusion metodologica y etica de experimentos previos; sin prueba experimental propia |
-| WOS:000294411700004 | Revision de octubre | No corresponde principalmente a Ciencias Sociales. Aunque usa un experimento de elección con productores, su objeto central son componentes de la biodiversidad agrícola de huertos familiares (variedades de cultivos y razas); corresponde a ciencias agrícolas/zootecnia (recursos genéticos), no a fenómenos sociales. Mismo tipo que los ejemplos señalados por la profesora (filas 7 y 8). |
 | WOS:000305450900002 | Revision de octubre | No es ciencia social: el abstract indica que es un artículo metodológico de estadística (análisis de factoriales sin réplica en experimentos industriales), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000310753400003 | Decision del equipo | Revision de topicos: estudio etnografico y de elicitacion fuera del alcance |
 | WOS:000331604200005 | Decision del equipo | Resena de Roberts |
 | WOS:000333012500009 | Revision de octubre | No es ciencia social: el abstract indica que es un artículo metodológico de estadística (análisis bayesiano de experimentos pequeños sin réplica, ingeniería de calidad), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000348908100009 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos no-humanos (avispas; biología/comportamiento animal), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:000351798300010 | Revisión manual dic-2026 | Modelo de simulación con resultados de experimentos previos |
 | WOS:000359503000010 | Revision de octubre | Estudio de biología evolutiva y comportamiento animal. Analiza selección sexual y comunicación acústica en una especie de rana (Pleurodema thaul), sin abordar fenómenos sociales humanos. |
+| WOS:000362620800024 | Revisión manual dic-2026 | Estimador para conjoint validado con simulaciones |
 | WOS:000375165500010 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000389549900004 | Decision del equipo | Marco de reconciliacion aplicado a una encuesta observacional |
 | WOS:000393009300010 | Decision del equipo | Experimento natural con actas electorales y presencia de fiscales no asignada por el equipo |
@@ -185,24 +193,33 @@ Los motivos se reproducen tal como están registrados en las dos fuentes de deci
 | WOS:000452570200027 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000460656200008 | Decision del equipo | Revision de literatura sobre barreras al ahorro formal |
 | WOS:000465454600002 | Decision del equipo | Conjoint elipsoidal: seccion 6 compara algoritmos mediante simulaciones Monte Carlo |
+| WOS:000470279500002 | Revisión manual dic-2026 | Elicitación de preferencias sin grupos de tratamiento |
 | WOS:000470874800005 | Decision del equipo | Analisis multinivel de encuesta observacional del Barometro de las Americas |
+| WOS:000474291300020 | Revisión manual dic-2026 | Artículo metodológico sobre re-aleatorización sin experimento propio |
 | WOS:000475161700001 | Decision del equipo | Analisis de datos electorales cubanos sin condiciones asignadas |
 | WOS:000494206000001 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000506893100001 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:000514707400001 | Revisión manual dic-2026 | Entrevistas y encuesta; no describe un diseño conjoint |
 | WOS:000531026900004 | Decision del equipo | Panel de hogares y focalizacion observada de subsidios en Malawi |
 | WOS:000570072200001 | Decision del equipo | Comparaciones anidadas y encuesta a lideres; sin manipulacion |
 | WOS:000587843800022 | Decision del equipo | Prediccion de irregularidades en datos administrativos de contratacion |
 | WOS:000594811500001 | Decision del equipo | Desarrollo y validacion psicometrica de escala; sin condiciones asignadas |
 | WOS:000611791600003 | Decision del equipo | Descripcion de encuesta panel; cita experimentos de lista ajenos |
+| WOS:000630303500001 | Revisión manual dic-2026 | Reanaliza estudios conjoint existentes, no realiza uno |
+| WOS:000651240800001 | Revisión manual dic-2026 | Experimento natural con datos administrativos; sin condiciones asignadas |
 | WOS:000652452300004 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000661231200005 | Revision de octubre | No corresponde a Ciencias Sociales. El estudio desarrolla una herramienta computacional para analizar datos de tráfico marítimo y seguridad de navegación mediante trayectorias AIS. Su foco principal es el análisis técnico y espacial de datos, no el estudio de fenómenos sociales o del comportamiento humano como objeto central. |
+| WOS:000695794700001 | Revisión manual dic-2026 | Análisis correlacional de auditorías municipales; sin experimento |
 | WOS:000696730300001 | Revision de octubre | No corresponde principalmente a Ciencias Sociales. Aunque usa un experimento de elección con productores, su objeto central son la selección y diversificación de variedades de frijol como adaptación agronómica al clima; corresponde a ciencias agrícolas/zootecnia (recursos genéticos), no a fenómenos sociales. Mismo tipo que los ejemplos señalados por la profesora (filas 7 y 8). |
 | WOS:000700970800001 | Decision del equipo | Modelo teorico de equilibrio general sin prueba experimental empirica |
+| WOS:000709341000002 | Revisión manual dic-2026 | Revisión narrativa, fuera de ciencias sociales y sin experimento |
 | WOS:000711979500006 | Decision del equipo | Analisis descriptivo de representacion en la profesion economica |
 | WOS:000718118500002 | Decision del equipo | Estudio cualitativo comparativo de grupos preexistentes expuestos a la misma pelicula |
 | WOS:000768767500005 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:000824502100001 | Revision de octubre | No es ciencia social: estudio de ingeniería de producción (diseño de experimentos para optimizar calidad de producto y eficiencia de procesos en la industria automotriz), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:000842362000001 | Revisión manual dic-2026 | Simulación de un esquema agroambiental; fuera de ciencias sociales |
 | WOS:000863317000002 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos no-humanos (libélulas; comportamiento animal), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:000880403600012 | Revisión manual dic-2026 | Enfoque metodológico con datos simulados |
 | WOS:000907248100001 | Revision de octubre | Revisar por la profesora: el aporte principal es un algoritmo de ruteo de entregas a domicilio con predicción de intentos de entrega; no queda claro si corresponde a ciencia social. |
 | WOS:000913810000001 | Decision del equipo | Panel antes y despues de confinamiento; exposicion al shock no asignada |
 | WOS:000919261400001 | Decision del equipo | Teoria y evidencia observacional sobre fraude electoral y guerras civiles |
@@ -213,8 +230,11 @@ Los motivos se reproducen tal como están registrados en las dos fuentes de deci
 | WOS:001011703800001 | Revision de octubre | No es ciencia social: modelo de inferencia difusa para la criticidad de materias primas en industrias farmacéuticas (gestión de operaciones/ingeniería), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:001026726200012 | Decision del equipo | Emparejamiento observacional de establecimientos del censo agropecuario |
 | WOS:001046722300023 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
+| WOS:001065830400001 | Revisión manual dic-2026 | Análisis de percepción, no es un experimento |
+| WOS:001080797400010 | Revisión manual dic-2026 | Variación observacional de leyes de cuotas; sin experimento |
 | WOS:001132184100001 | Decision del equipo | Revision de literatura sobre pagos moviles e interoperabilidad |
 | WOS:001162778100001 | Revision de octubre | No corresponde a Ciencias Sociales. El estudio analiza experimentalmente las modalidades sensoriales y el comportamiento de búsqueda de alimento de larvas de anfibios, específicamente renacuajos de una especie invasora. Su objeto y metodología corresponden a la ecología, zoología y comportamiento animal, dentro de las Ciencias Naturales, y no al estudio de fenómenos sociales humanos. |
+| WOS:001169669800001 | Revisión manual dic-2026 | Regresión discontinua (cuasiexperimental) |
 | WOS:001172953100001 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:001197006800003 | Decision del equipo | Encuesta observacional y modelo de ecuaciones estructurales |
 | WOS:001244665000002 | Revision de octubre | Revisar por la profesora: reporte de un proyecto de extensión universitaria en ingeniería geotécnica y ambiental; el componente educativo es secundario. |
@@ -232,7 +252,11 @@ Los motivos se reproducen tal como están registrados en las dos fuentes de deci
 | WOS:001494600800001 | Decision del equipo | Revision de topicos: analisis observacional con variables instrumentales |
 | WOS:001510000000001 | Decision del equipo | Marco conceptual para futuros experimentos en turismo |
 | WOS:001518615700022 | Decision del equipo | Revision de literatura sobre rendicion de cuentas sin experimento primario |
+| WOS:001518770700007 | Revisión manual dic-2026 | Experimento natural (dividendo PFD de Alaska); sin condiciones asignadas |
 | WOS:001534810300002 | Decision del equipo | Duplicado: excluir version del 9 de mayo y conservar la del 15 de febrero |
+| WOS:001541599500001 | Revisión manual dic-2026 | Cohorte longitudinal observacional; fuera de ciencias sociales |
+| WOS:001552843300002 | Revisión manual dic-2026 | Usa experimento en sentido amplio; sin condiciones comparadas |
+| WOS:001658096500001 | Revisión manual dic-2026 | Participantes construyen programas de gobierno; sin condiciones comparadas |
 | WOS:001707541000011 | Revision de octubre | No corresponde principalmente a Ciencias Sociales. Aunque el estudio aborda comunidades de agricultores familiares y posibles beneficios socioeconómicos, su investigación central evalúa experimentalmente procesos de fermentación, secado y calidad fisicoquímica del cacao. Por ello, corresponde principalmente a ciencias agrícolas y tecnología de alimentos, no a Ciencias Sociales. |
 | WOS:A1993KW61100004 | Revision de octubre | No es ciencia social: el abstract indica que el estudio trata sobre organismos/sujetos no-humanos (biologia/ecologia/zoologia), no sobre decisiones, preferencias o experiencias de personas. |
 | WOS:A1993LL78000003 | Revision de octubre | No es ciencia social: el abstract indica que es un artículo metodológico de estadística (análisis de factoriales sin réplica en experimentos industriales), no sobre decisiones, preferencias o experiencias de personas. |

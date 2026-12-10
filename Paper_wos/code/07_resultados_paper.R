@@ -47,8 +47,8 @@ topic_path <- file.path(tables_dir, "topic_model_affi_latam.xlsx")
 
 analysis_first_year <- 1995L
 analysis_last_year <- 2025L
-expected_analysis_papers <- 574L
-# La base oficial conserva 638 papers hasta julio de 2026. Todos los outputs
+expected_analysis_papers <- 556L
+# La base oficial conserva 620 papers hasta julio de 2026. Todos los outputs
 # principales usan 1995-2025: no hay registros antes de 1995 y 2026 es parcial.
 
 five_year_levels <- c(
@@ -127,8 +127,8 @@ if (length(missing_official) > 0L) {
   )
 }
 
-if (nrow(base_oficial) != 638L || anyDuplicated(base_oficial$UT) > 0L) {
-  stop("La base oficial debe contener 638 UT unicas.")
+if (nrow(base_oficial) != 620L || anyDuplicated(base_oficial$UT) > 0L) {
+  stop("La base oficial debe contener 620 UT unicas.")
 }
 
 authors_long <- read_excel(descriptive_path, sheet = "Authors_long")
@@ -158,7 +158,7 @@ if (
     !setequal(topic_gamma$UT, paper_dominant$UT) ||
     any(!topic_gamma$UT %in% base_oficial$UT)
 ) {
-  stop("Los resultados de 06 no cubren los 574 papers de 1995-2025.")
+  stop("Los resultados de 06 no cubren los 556 papers de 1995-2025.")
 }
 
 papers <- base_oficial |>
@@ -192,7 +192,7 @@ if (
     any(is.na(papers$year)) ||
     anyDuplicated(papers$UT) > 0L
 ) {
-  stop("El universo analitico debe contener 574 UT unicas de 1995-2025.")
+  stop("El universo analitico debe contener 556 UT unicas de 1995-2025.")
 }
 
 core_area_long <- papers |>
@@ -313,7 +313,7 @@ table3_disciplines <- table3_long |>
     Percent_of_papers = round(100 * Total / expected_analysis_papers, 1)
   ) |>
   arrange(desc(Total), core_area)
-# El porcentaje usa como denominador los 574 papers analiticos. Como un paper
+# El porcentaje usa como denominador los 556 papers analiticos. Como un paper
 # puede pertenecer a mas de una disciplina, los porcentajes no suman 100%.
 
 # -----------------------------------------------------------------------------
@@ -417,7 +417,7 @@ method_families <- bind_rows(
   )
 
 if (n_distinct(method_families$UT) != expected_analysis_papers) {
-  stop("Table 5 debe clasificar los 574 papers en una familia u Other.")
+  stop("Table 5 debe clasificar los 556 papers en una familia u Other.")
 }
 
 other_method_audit <- method_families |>
@@ -590,7 +590,7 @@ if (
   nrow(paper_origin) != expected_analysis_papers ||
     !all(paper_origin$has_latam)
 ) {
-  stop("Figure 5: los 574 papers deben tener al menos un autor LatAm.")
+  stop("Figure 5: los 556 papers deben tener al menos un autor LatAm.")
 }
 
 table_figure5_origin <- paper_origin |>
@@ -622,7 +622,7 @@ table_figure5_origin <- table_figure5_origin |>
 
 # Origen por disciplina (total en el tiempo). Las disciplinas se superponen: un
 # paper cuenta en cada disciplina a la que pertenece, asi que la suma de filas
-# supera 574 (mismo criterio de conteo no excluyente que Table 3).
+# supera 556 (mismo criterio de conteo no excluyente que Table 3).
 table_figure5_by_discipline <- paper_origin |>
   select(UT, origin) |>
   inner_join(
@@ -1389,7 +1389,7 @@ figure_topic_prevalence <- ggplot(
   ) +
   labs(
     title = "Overall topic prevalence",
-    subtitle = "Average topic proportion across the 574 papers",
+    subtitle = str_c("Average topic proportion across the ", nrow(papers), " papers"),
     x = NULL,
     y = "Mean topic proportion (gamma)",
     caption = paste(
@@ -1459,10 +1459,10 @@ esci_audit <- papers |>
 
 notes <- tribble(
   ~output, ~note,
-  "All", "The official database contains 638 papers; the main analysis uses 574 papers published in 1995-2025. No eligible records occur before 1995 and 2026 is excluded because it is incomplete.",
+  "All", str_c("The official database contains ", nrow(base_oficial), " papers; the main analysis uses ", nrow(papers), " papers published in 1995-2025. No eligible records occur before 1995 and 2026 is excluded because it is incomplete."),
   "Table 2", "Regional totals sum annual Web of Science counts over 1995-2025 (articles and early access; counts by publication year). The Latin American experimental series is rebuilt from the validated corpus.",
   "Table 3", "Core disciplines are not mutually exclusive; a paper can contribute to more than one discipline.",
-  "Table 4", "Country mentions are not mutually exclusive. Percentages use the 574 analytical papers as denominator and therefore do not sum to 100%.",
+  "Table 4", str_c("Country mentions are not mutually exclusive. Percentages use the ", nrow(papers), " analytical papers as denominator and therefore do not sum to 100%."),
   "Table 5 / Figure 4", "Design families are not mutually exclusive. Other contains papers without a label mapped to the four predefined families and is retained for audit, but is not plotted in Figure 4.",
   "Table 6", "Average gamma is the primary topic measure; dominant-topic counts are a complementary simplification. Topics remain numbered pending manual substantive review.",
   "Figure 5", figure5_origin_note,

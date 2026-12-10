@@ -2,7 +2,8 @@
 # 05 - Descriptivos bibliometricos del corpus con afiliacion latinoamericana
 # -----------------------------------------------------------------------------
 # Este script usa exclusivamente base_oficial.rds, creada por 00_inicial.R.
-# El universo analitico contiene 638 papers con al menos una afiliacion LatAm.
+# El universo analitico contiene los 556 papers 1995-2025 con al menos una
+# afiliacion LatAm (la base oficial tiene 620; 2026 se excluye al cargar).
 # No reconstruye el universo ni vuelve a leer la revision manual.
 #
 # Output unico:
@@ -41,8 +42,18 @@ if (length(missing_columns) > 0L) {
   )
 }
 
-if (nrow(base_oficial) != 638L || n_distinct(base_oficial$UT) != 638L) {
-  stop("base_oficial.rds debe contener 638 papers con UT unica.")
+if (nrow(base_oficial) != 620L || n_distinct(base_oficial$UT) != 620L) {
+  stop("base_oficial.rds debe contener 620 papers con UT unica.")
+}
+
+# El analisis cubre 1995-2025 (decision dic-2026). La base oficial conserva los
+# 64 papers de 2026 como registro de la busqueda, pero no entran en ningun
+# descriptivo, conteo ni proporcion.
+base_oficial <- base_oficial |>
+  filter(between(as.integer(PY), 1995L, 2025L))
+
+if (nrow(base_oficial) != 556L) {
+  stop("El universo analitico 1995-2025 debe contener 556 papers.")
 }
 
 # 2. Funciones de apoyo -------------------------------------------------------
@@ -468,8 +479,8 @@ paper_country_summary <- paper_countries |>
 papers_without_latam <- paper_country_summary |>
   filter(n_latam_countries == 0L)
 
-if (nrow(paper_country_summary) != 638L || nrow(papers_without_latam) > 0L) {
-  stop("El mapeo de paises no reproduce los 638 papers con afiliacion LatAm.")
+if (nrow(paper_country_summary) != 556L || nrow(papers_without_latam) > 0L) {
+  stop("El mapeo de paises no reproduce los 556 papers con afiliacion LatAm.")
 }
 
 # 7. Base larga autor-paper ---------------------------------------------------

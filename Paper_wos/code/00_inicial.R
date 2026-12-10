@@ -509,7 +509,29 @@ exclusiones_equipo <- tribble(
   "WOS:001414046900001", "Cruce observacional de resultados electorales y gestion de desastres",
   "WOS:001460501600003", "Modelo teorico sobre reliquidaciones tributarias sin prueba experimental empirica",
   "WOS:001510000000001", "Marco conceptual para futuros experimentos en turismo",
-  "WOS:000465454600002", "Conjoint elipsoidal: seccion 6 compara algoritmos mediante simulaciones Monte Carlo"
+  "WOS:000465454600002", "Conjoint elipsoidal: seccion 6 compara algoritmos mediante simulaciones Monte Carlo",
+  # Revision manual de la auditoria (09-dic-2026). Fuente:
+  # docs/revision_manual_auditoria.xlsx, hoja Revision, decision = exclude.
+  # 08_revision_manual.R verifica que cada decision de esa planilla se aplique.
+  "WOS:001518770700007", "Revision manual dic-2026: experimento natural (dividendo PFD de Alaska); sin condiciones asignadas",
+  "WOS:000651240800001", "Revision manual dic-2026: experimento natural con datos administrativos; sin condiciones asignadas",
+  "WOS:000709341000002", "Revision manual dic-2026: revision narrativa, fuera de ciencias sociales y sin experimento",
+  "WOS:000695794700001", "Revision manual dic-2026: analisis correlacional de auditorias municipales; sin experimento",
+  "WOS:001080797400010", "Revision manual dic-2026: variacion observacional de leyes de cuotas; sin experimento",
+  "WOS:001541599500001", "Revision manual dic-2026: cohorte longitudinal observacional; fuera de ciencias sociales",
+  "WOS:000351798300010", "Revision manual dic-2026: modelo de simulacion con resultados de experimentos previos",
+  "WOS:000362620800024", "Revision manual dic-2026: estimador para conjoint validado con simulaciones",
+  "WOS:000470279500002", "Revision manual dic-2026: elicitacion de preferencias sin grupos de tratamiento",
+  "WOS:000474291300020", "Revision manual dic-2026: articulo metodologico sobre re-aleatorizacion sin experimento propio",
+  "WOS:000630303500001", "Revision manual dic-2026: reanaliza estudios conjoint existentes, no realiza uno",
+  "WOS:000514707400001", "Revision manual dic-2026: entrevistas y encuesta; no describe un diseno conjoint",
+  "WOS:000842362000001", "Revision manual dic-2026: simulacion de un esquema agroambiental; fuera de ciencias sociales",
+  "WOS:000880403600012", "Revision manual dic-2026: enfoque metodologico con datos simulados",
+  "WOS:001065830400001", "Revision manual dic-2026: analisis de percepcion, no es un experimento",
+  "WOS:001552843300002", "Revision manual dic-2026: usa experimento en sentido amplio; sin condiciones comparadas",
+  "WOS:001658096500001", "Revision manual dic-2026: participantes construyen programas de gobierno; sin condiciones comparadas",
+  "WOS:001169669800001", "Revision manual dic-2026: regresion discontinua (cuasiexperimental)",
+  "WOS:000242796100007", "Revision manual dic-2026: revision de literatura"
 )
 
 # Reincorporaciones acordadas despues de cotejar el diseno con los articulos.
@@ -518,7 +540,8 @@ papers_reincorporar <- c(
   "WOS:000339942800009", # Dos experimentos de lista propios con asignacion aleatoria
   "WOS:001233364700001", # Seguimiento que analiza el contraste de campo aleatorizado
   "WOS:000184588000008", # Conjoint de preferencias de productores por rasgos de ganado
-  "WOS:000184588000010"  # Experimento de eleccion sobre atributos de cerdos criollos
+  "WOS:000184588000010", # Experimento de eleccion sobre atributos de cerdos criollos
+  "WOS:000294411700004"  # Revision manual dic-2026: experimento de eleccion con productores (preferencias de agricultores)
 )
 
 papers_excluidos_previamente <- union(exclusiones_revision$UT, exclusiones_equipo$UT)
@@ -527,8 +550,8 @@ if (!all(papers_reincorporar %in% papers_excluidos_previamente)) {
 }
 papers_excluir <- setdiff(papers_excluidos_previamente, papers_reincorporar)
 
-if (length(papers_excluir) != 85L) {
-  stop("Se esperaban 85 exclusiones unicas.")
+if (length(papers_excluir) != 103L) {
+  stop("Se esperaban 103 exclusiones unicas.")
 }
 
 candidatos_elegibles <- candidatos_corregidos |>
@@ -538,9 +561,9 @@ candidatos_elegibles <- candidatos_corregidos |>
     exclude_reason = if_else(UT %in% papers_reincorporar, NA_character_, exclude_reason)
   )
 
-if (nrow(candidatos_elegibles) != 1052L ||
+if (nrow(candidatos_elegibles) != 1034L ||
     anyDuplicated(candidatos_elegibles$UT) > 0L) {
-  stop("Despues de excluir deben quedar 1.052 candidatos con UT unica.")
+  stop("Despues de excluir deben quedar 1.034 candidatos con UT unica.")
 }
 
 # 4. Seleccion de papers con afiliacion LatAm -------------------------------
@@ -592,21 +615,22 @@ base_oficial <- candidatos_elegibles |>
   inner_join(paises_latam_por_paper, by = "UT") |>
   mutate(affi_latam = TRUE)
 
-if (nrow(base_oficial) != 638L || anyDuplicated(base_oficial$UT) > 0L) {
-  stop("La base oficial debe contener exactamente 638 papers con UT unica.")
+if (nrow(base_oficial) != 620L || anyDuplicated(base_oficial$UT) > 0L) {
+  stop("La base oficial debe contener exactamente 620 papers con UT unica.")
 }
 
-# Deben quedar 637 papers de la busqueda endogena original y un paper recuperado
+# Deben quedar 619 papers de la busqueda endogena original (637 antes de la
+# revision manual dic-2026: menos 19 exclusiones, mas 1 reincorporacion) y un paper recuperado
 # desde la otra busqueda cuya afiliacion argentina fue completada manualmente.
 recuperados_fuera_busqueda_endogena <- base_oficial |>
   filter(!en_busqueda_endogena) |>
   pull(UT)
 
 if (
-  sum(base_oficial$en_busqueda_endogena) != 637L ||
+  sum(base_oficial$en_busqueda_endogena) != 619L ||
     !identical(recuperados_fuera_busqueda_endogena, "WOS:001488694300001")
 ) {
-  stop("No se reproduce la conciliacion esperada de 637 + 1 papers.")
+  stop("No se reproduce la conciliacion esperada de 619 + 1 papers.")
 }
 
 # Control especifico de los cinco falsos positivos encontrados.
@@ -622,7 +646,7 @@ if (any(falsos_new_mexico %in% base_oficial$UT)) {
   stop("Un paper afiliado solo a New Mexico fue clasificado como Mexico.")
 }
 
-# Desde este punto se trabaja exclusivamente con los 638 papers oficiales.
+# Desde este punto se trabaja exclusivamente con los 620 papers oficiales.
 
 # 5. Abstracts y keywords ---------------------------------------------------
 
@@ -671,45 +695,9 @@ if (any(
 # Un paper puede pertenecer a mas de una core area. Las areas centrales se
 # mapean explicitamente; las demas categorias sociales quedan en Other y se
 # conservan sin modificar en WC para mantener trazabilidad.
-mapa_core_area <- tribble(
-  ~core_area, ~WC,
-  "Business/Management", "Management",
-  "Business/Management", "Business",
-  "Business/Management", "Business, Finance",
-  "Business/Management", "Operations Research & Management Science",
-  "Business/Management", "Management Science",
-  "Economics", "Economics",
-  "Economics", "Agricultural Economics & Policy",
-  "Economics", "Economics & Policy",
-  "Political Science", "Political Science",
-  "Political Science", "International Relations",
-  "Political Science", "Public Administration",
-  "Psychology", "Psychology, Multidisciplinary",
-  "Psychology", "Psychology, Clinical",
-  "Psychology", "Psychology, Applied",
-  "Psychology", "Psychology, Experimental",
-  "Psychology", "Psychology, Developmental",
-  "Psychology", "Psychology",
-  "Psychology", "Psychology, Social",
-  "Psychology", "Psychology, Educational",
-  "Psychology", "Psychology, Psychoanalysis",
-  "Psychology", "Psychology, Biological",
-  "Psychology", "Psychology, Mathematical",
-  "Sociology", "Sociology",
-  "Other", "Education & Educational Research",
-  "Other", "Social Sciences, Interdisciplinary",
-  "Other", "Communication",
-  "Other", "Urban Studies",
-  "Other", "Women's Studies",
-  "Other", "Social Issues",
-  "Other", "Social Sciences, Mathematical Methods",
-  "Other", "Family Studies",
-  "Other", "Development Studies",
-  "Other", "Cultural Studies",
-  "Other", "Demography",
-  "Other", "Social Sciences, Biomedical"
-) |>
-  mutate(WC = str_to_upper(WC))
+# El mapa vive en mapa_core_area.R (separado durante la auditoria de dic-2026).
+# El contenido es identico al que antes estaba escrito aqui.
+source(here("Paper_wos", "code", "mapa_core_area.R"), local = TRUE)
 
 core_area_long <- base_oficial |>
   select(UT, WC) |>
@@ -788,13 +776,21 @@ patrones_des_exp <- tribble(
   "\\bpreferential looking task\\b|\\blexical decision\\b|\\bsimulation\\b|\\bpractical illustration[a-z]*\\b"
 )
 
+# El texto que se busca incluye titulo, resumen y SOLO palabras clave de autor
+# (DE o DE_manual). No se usa keywords_analisis porque, cuando falta DE, ese
+# campo recurre a KW_Merged (Keywords Plus de WoS). Keywords Plus se generan a
+# partir de los titulos de las referencias citadas, no del articulo: la
+# auditoria de diciembre 2026 encontro 16 papers cuyo diseno provenia solo de
+# esos terminos (p. ej. una revision de literatura y estudios observacionales
+# codificados como Field experiment). keywords_analisis se mantiene para el
+# topic model y los descriptivos.
 menciones_des_exp <- base_oficial |>
   transmute(
     UT,
     texto_exp = str_to_lower(str_c(
       replace_na(TI, ""),
       replace_na(AB, ""),
-      replace_na(keywords_analisis, ""),
+      replace_na(keywords_autor, ""),
       sep = " "
     ))
   ) |>
@@ -873,7 +869,32 @@ des_exp_manual <- tribble(
   "WOS:000926252100001", "Experimental game", # Tarea de trampa con pago (dado/numero)
   "WOS:001475174400002", "Experimental game", # Tarea de mentira con dado y donacion a caridad
   "WOS:001073107300001", "Experimental game", # Tarea incentivada de cumplimiento tributario
-  "WOS:000706054000019", "Contingent valuation (randomized bids)" # Copagos aleatorios y respuesta de aceptacion del hogar; Energy Policy, seccion 3
+  # Auditoria dic-2026: al dejar de usar Keywords Plus, estos papers perdian su
+  # unica etiqueta. El abstract describe la asignacion aleatoria, pero con
+  # expresiones que el diccionario no captura ("randomized experiment", RCT).
+  "WOS:000429600800004", "Field experiment", # Programa de microemprendimiento con participacion asignada al azar
+  "WOS:001230700200002", "Field experiment", # RCT de SMS para ahorro
+  "WOS:001252467200001", "Field experiment", # Cartas enviadas a 400 locales de votacion seleccionados al azar
+  "WOS:001352536300001", "Field experiment", # Interacciones colaborativas implementadas entre partidarios
+  "WOS:000354033600002", "Choice experiment", # Estudio de preferencias declaradas con niveles de tarifa; confirmado en revision manual dic-2026
+  "WOS:000706054000019", "Contingent valuation (randomized bids)", # Copagos aleatorios y respuesta de aceptacion del hogar; Energy Policy, seccion 3
+  # Revision manual dic-2026 (docs/revision_manual_auditoria.xlsx): papers que
+  # solo tenian "Online experiment" y cuyo diseno es factorial.
+  "WOS:000590906800001", "Factorial experiment/survey",
+  "WOS:000779851400001", "Factorial experiment/survey",
+  "WOS:000919601600001", "Factorial experiment/survey",
+  "WOS:001583626100001", "Factorial experiment/survey",
+  "WOS:001609659800008", "Factorial experiment/survey",
+  # Reincorporado en la revision manual dic-2026.
+  "WOS:000294411700004", "Choice experiment"
+)
+
+# Reemplazos completos acordados en la revision manual dic-2026: el diseno
+# indicado sustituye todas las etiquetas automaticas del paper (no solo las
+# genericas), porque la etiqueta automatica era incorrecta.
+des_exp_reemplazo <- tribble(
+  ~UT, ~des_exp,
+  "WOS:000252981900030", "Choice experiment" # Antes Conjoint por el texto; la revision lo identifica como experimento de eleccion
 )
 
 # Si la asignacion manual es especifica, se quitan las etiquetas genericas que
@@ -890,6 +911,8 @@ des_exp_por_paper <- bind_rows(
                !(UT %in% mantener_online & des_exp == "Online experiment"))),
   des_exp_manual
 ) |>
+  filter(!UT %in% des_exp_reemplazo$UT) |>
+  bind_rows(des_exp_reemplazo) |>
   distinct(UT, des_exp) |>
   group_by(UT) |>
   summarise(
@@ -925,8 +948,8 @@ base_oficial <- base_oficial |>
   select(any_of(columnas_oficiales)) |>
   arrange(as.integer(PY), UT)
 
-if (nrow(base_oficial) != 638L || n_distinct(base_oficial$UT) != 638L) {
-  stop("La base oficial final no conserva 638 papers unicos.")
+if (nrow(base_oficial) != 620L || n_distinct(base_oficial$UT) != 620L) {
+  stop("La base oficial final no conserva 620 papers unicos.")
 }
 
 # Verifica que el mapa anidado conserve una posicion unica por autor y que
@@ -946,13 +969,15 @@ n_c3_manuales <- sum(
     str_squish(mapa_autor_control$c3_manual) != ""
 )
 
-# Estos totales corresponden a la revision manual vigente. Si cambian, el
+# Estos totales corresponden a la revision manual vigente (dic-2026: 2.319,
+# 1.790 y 1.843 menos 73, 47 y 49 de los 19 excluidos, mas 3 de cada tipo del
+# reincorporado WOS:000294411700004). Si cambian, el
 # script se detiene antes de sobrescribir la base oficial y obliga a revisar
 # si se modifico el archivo de entrada o el vinculo por posicion de autor.
 if (
-  n_filas_autor_paper != 2319L ||
-    n_c1_manuales != 1790L ||
-    n_c3_manuales != 1843L
+  n_filas_autor_paper != 2249L ||
+    n_c1_manuales != 1746L ||
+    n_c3_manuales != 1797L
 ) {
   stop(
     "El mapa autor-afiliacion no coincide con la revision manual vigente: ",
@@ -1002,6 +1027,34 @@ if (nrow(doi_repetidos) > 0L || nrow(titulos_repetidos) > 0L) {
 saveRDS(
   base_oficial,
   file.path(intermediate_dir, "base_oficial.rds")
+)
+
+# Conteos del flujo de seleccion. 07_figuras.R dibuja la Figura 1 con ellos,
+# de modo que la figura siempre coincide con la base oficial vigente.
+flujo_seleccion <- tibble(
+  etapa = c(
+    "busqueda_afiliacion", "busqueda_texto", "registros_unicos",
+    "coincidencias", "exclusiones_documentadas", "candidatos_evaluados",
+    "sin_afiliacion_elegible", "base_oficial", "registros_2026",
+    "corpus_analitico"
+  ),
+  n = c(
+    nrow(base_endogeno_original),
+    nrow(base_laboratorio_original),
+    nrow(candidatos_originales),
+    n_overlap_original,
+    length(papers_excluir),
+    nrow(candidatos_elegibles),
+    nrow(candidatos_elegibles) - nrow(base_oficial),
+    nrow(base_oficial),
+    sum(as.integer(base_oficial$PY) == 2026L),
+    sum(between(as.integer(base_oficial$PY), 1995L, 2025L))
+  )
+)
+
+saveRDS(
+  flujo_seleccion,
+  file.path(intermediate_dir, "flujo_seleccion.rds")
 )
 
 # Resumen visible al ejecutar. No crea archivos auxiliares.
